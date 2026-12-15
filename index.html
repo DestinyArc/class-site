@@ -65,7 +65,7 @@
     box-shadow: 0 0 10px rgba(79,195,247,0.28);
   }
   .auth-bar button, .mode-bar button, .online-panel button, #restartBtn, .rank-tabs button,
-  .admin-edit-grid button, .row-edit-btn {
+  .admin-toolbar button, .admin-table button, .admin-btn {
     background: rgba(79, 195, 247, 0.12);
     color: #4fc3f7;
     border: 1px solid rgba(79, 195, 247, 0.4);
@@ -77,12 +77,12 @@
     transition: all 0.2s;
   }
   .auth-bar button:hover, .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover,
-  .rank-tabs button:hover, .admin-edit-grid button:hover, .row-edit-btn:hover {
+  .rank-tabs button:hover, .admin-toolbar button:hover, .admin-table button:hover, .admin-btn:hover {
     background: rgba(79, 195, 247, 0.25);
     box-shadow: 0 0 14px rgba(79,195,247,0.3);
   }
   .auth-bar button:active, .mode-bar button:active, .online-panel button:active, #restartBtn:active,
-  .rank-tabs button:active, .admin-edit-grid button:active, .row-edit-btn:active {
+  .rank-tabs button:active, .admin-toolbar button:active, .admin-table button:active, .admin-btn:active {
     transform: scale(0.97);
   }
   .auth-user {
@@ -117,6 +117,12 @@
     background: rgba(79, 195, 247, 0.3);
     color: #ffffff;
     box-shadow: 0 0 16px rgba(79,195,247,0.35);
+  }
+  #modeAdminBtn.active {
+    background: rgba(255, 215, 0, 0.25);
+    color: #ffd700;
+    border-color: rgba(255, 215, 0, 0.65);
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.35);
   }
 
   .online-panel {
@@ -326,73 +332,160 @@
     color: #4fc3f7;
     font-weight: 700;
   }
-  .row-edit-btn {
-    padding: 4px 10px;
-    font-size: 12px;
-    border-color: rgba(255, 215, 0, 0.45);
-    color: #ffd700;
-    background: rgba(255, 215, 0, 0.1);
-  }
-  .row-edit-btn:hover {
-    background: rgba(255, 215, 0, 0.22);
-    box-shadow: 0 0 12px rgba(255,215,0,0.3);
-  }
 
-  #adminRankTools {
+  /* 第五模式：管理员数据管理 */
+  #adminArea {
     display: none;
-    margin-bottom: 12px;
-    padding: 10px;
-    border: 1px solid rgba(255, 215, 0, 0.35);
-    border-radius: 12px;
-    background: rgba(255, 215, 0, 0.06);
+    width: min(96vw, 860px);
+    background: rgba(15, 22, 41, 0.9);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 24px rgba(255,215,0,0.12);
   }
-  .admin-top-row {
+  .admin-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
   }
-  .admin-title {
+  .admin-header h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color: #ffd700;
+    text-shadow: 0 0 12px rgba(255,215,0,0.4);
+  }
+  .admin-toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .admin-toolbar input {
+    background: rgba(9, 13, 26, 0.9);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 9px;
+    color: #e8e8e8;
+    padding: 7px 10px;
     font-size: 13px;
+    outline: none;
+    width: 140px;
+  }
+  .admin-toolbar input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 10px rgba(255,215,0,0.25);
+  }
+  .admin-save-btn {
+    background: rgba(76, 175, 80, 0.2) !important;
+    color: #81c784 !important;
+    border-color: rgba(76, 175, 80, 0.55) !important;
+    font-weight: 600;
+  }
+  .admin-save-btn:hover {
+    background: rgba(76, 175, 80, 0.35) !important;
+    box-shadow: 0 0 16px rgba(76,175,80,0.35) !important;
+  }
+  .admin-delete-btn {
+    padding: 4px 9px !important;
+    font-size: 12px !important;
+    color: #ef5350 !important;
+    border-color: rgba(239, 83, 80, 0.5) !important;
+    background: rgba(239, 83, 80, 0.12) !important;
+  }
+  .admin-delete-btn:hover {
+    background: rgba(239, 83, 80, 0.25) !important;
+    box-shadow: 0 0 10px rgba(239,83,80,0.3) !important;
+  }
+  .admin-status-msg {
+    min-height: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    display: none;
+  }
+  .admin-status-msg.show {
+    display: block;
+  }
+  .admin-status-msg.ok {
+    color: #81c784;
+    background: rgba(76, 175, 80, 0.15);
+    border: 1px solid rgba(76, 175, 80, 0.4);
+  }
+  .admin-status-msg.err {
+    color: #ef5350;
+    background: rgba(239, 83, 80, 0.15);
+    border: 1px solid rgba(239, 83, 80, 0.4);
+  }
+  table.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.admin-table th, table.admin-table td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    vertical-align: middle;
+  }
+  table.admin-table th {
     color: #ffd700;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
+    background: rgba(255, 215, 0, 0.06);
+    white-space: nowrap;
   }
-  #adminEditPanel {
-    display: none;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 215, 0, 0.18);
-  }
-  .admin-edit-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
-    gap: 6px;
-    align-items: center;
-  }
-  .admin-edit-grid input {
-    background: rgba(9, 13, 26, 0.9);
-    border: 1px solid rgba(255, 215, 0, 0.32);
-    border-radius: 8px;
-    color: #e8e8e8;
-    padding: 6px 8px;
-    font-size: 12px;
-    outline: none;
-    width: 100%;
-  }
-  .admin-edit-grid input:focus {
-    border-color: #ffd700;
-    box-shadow: 0 0 8px rgba(255, 215, 0, 0.25);
-  }
-  .admin-edit-tip {
+  table.admin-table td.field-label-hint {
     font-size: 11px;
     color: #8a8aa8;
-    margin-top: 6px;
+    display: block;
+    margin-top: 2px;
   }
-  @media (max-width: 520px) {
-    .admin-edit-grid {
-      grid-template-columns: 1fr 1fr;
+  table.admin-table input {
+    background: rgba(9, 13, 26, 0.95);
+    border: 1px solid rgba(79, 195, 247, 0.35);
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: 5px 6px;
+    font-size: 13px;
+    width: 74px;
+    text-align: center;
+    outline: none;
+  }
+  table.admin-table input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 8px rgba(255,215,0,0.3);
+  }
+  table.admin-table input.name-input {
+    width: 130px;
+    text-align: left;
+  }
+  .live-rate {
+    font-weight: 700;
+    color: #4fc3f7;
+  }
+  .live-total {
+    font-weight: 700;
+    color: #cbd5e1;
+  }
+  .admin-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #8a8aa8;
+    line-height: 1.6;
+    text-align: left;
+  }
+  @media (max-width: 700px) {
+    #adminArea {
+      overflow-x: auto;
+    }
+    table.admin-table {
+      min-width: 680px;
     }
   }
 
@@ -513,7 +606,7 @@
   <div class="auth-bar">
     <span id="authStatus" class="auth-guest">未登录</span>
     <input id="loginUser" placeholder="用户名（2~16位）" autocomplete="username">
-    <input id="loginPass" type="password" placeholder="密码（至少6位）" autocomplete="current-password">
+    <input id="loginPass" type="text" placeholder="密码（可见）" autocomplete="off">
     <button id="loginBtn">登录</button>
     <button id="signupBtn">注册新账号</button>
     <button id="logoutBtn" style="display:none;">退出</button>
@@ -525,6 +618,7 @@
     <button id="modeLocalBtn" class="active">同屏双人</button>
     <button id="modeOnlineBtn">联机对战</button>
     <button id="modeRankBtn">排行榜</button>
+    <button id="modeAdminBtn" style="display:none;">数据管理</button>
   </div>
 
   <div id="onlinePanel" class="online-panel">
@@ -571,26 +665,30 @@
         <button id="rankByLosses">败场排行</button>
       </div>
     </div>
+    <div id="rankTableWrap"></div>
+  </div>
 
-    <div id="adminRankTools">
-      <div class="admin-top-row">
-        <span class="admin-title">管理员编辑模式</span>
-        <button id="adminToggleEditBtn" type="button">展开编辑</button>
-      </div>
-      <div id="adminEditPanel">
-        <div class="admin-edit-grid">
-          <input id="adminEditUser" list="adminUserList" placeholder="玩家名">
-          <datalist id="adminUserList"></datalist>
-          <input id="adminEditWins" type="number" min="0" placeholder="胜场">
-          <input id="adminEditLosses" type="number" min="0" placeholder="败场">
-          <input id="adminEditTotal" type="number" min="0" placeholder="总场数">
-          <button id="adminSaveBtn" type="button">保存</button>
-        </div>
-        <div class="admin-edit-tip">选择已有玩家会自动填入数据；总场数留空时按“胜场 + 败场”计算。</div>
+  <!-- 第五模式：管理员数据管理 -->
+  <div id="adminArea">
+    <div class="admin-header">
+      <h2>🛠 数据管理（同时修改四项榜单数据）</h2>
+      <div class="admin-toolbar">
+        <input id="adminNewUser" placeholder="新增玩家名">
+        <input id="adminNewWins" type="number" min="0" placeholder="初始胜场" value="0" style="width:95px;">
+        <input id="adminNewLosses" type="number" min="0" placeholder="初始败场" value="0" style="width:95px;">
+        <button id="adminAddUserBtn" type="button">添加玩家</button>
+        <button id="adminReloadBtn" type="button">从云端刷新</button>
+        <button id="adminSaveAllBtn" type="button" class="admin-save-btn">保存全部修改</button>
       </div>
     </div>
 
-    <div id="rankTableWrap"></div>
+    <div id="adminStatusMsg" class="admin-status-msg"></div>
+
+    <div id="adminTableWrap"></div>
+    <div class="admin-note">
+      说明：直接修改每行的「胜场」「败场」或「总场数」，右侧「胜率 / 败率」会实时重算；<br>
+      点击「保存全部修改」后会一次写入所有玩家数据，四项排行榜同时生效。
+    </div>
   </div>
 
   <div id="eggOverlay" class="egg-overlay">
@@ -857,6 +955,7 @@
   const modeLocalBtn = document.getElementById('modeLocalBtn');
   const modeOnlineBtn = document.getElementById('modeOnlineBtn');
   const modeRankBtn = document.getElementById('modeRankBtn');
+  const modeAdminBtn = document.getElementById('modeAdminBtn');
 
   const onlinePanel = document.getElementById('onlinePanel');
   const roomInput = document.getElementById('roomInput');
@@ -873,15 +972,15 @@
   const rankByLossRate = document.getElementById('rankByLossRate');
   const rankByLosses = document.getElementById('rankByLosses');
 
-  const adminRankTools = document.getElementById('adminRankTools');
-  const adminToggleEditBtn = document.getElementById('adminToggleEditBtn');
-  const adminEditPanel = document.getElementById('adminEditPanel');
-  const adminEditUser = document.getElementById('adminEditUser');
-  const adminUserList = document.getElementById('adminUserList');
-  const adminEditWins = document.getElementById('adminEditWins');
-  const adminEditLosses = document.getElementById('adminEditLosses');
-  const adminEditTotal = document.getElementById('adminEditTotal');
-  const adminSaveBtn = document.getElementById('adminSaveBtn');
+  const adminArea = document.getElementById('adminArea');
+  const adminStatusMsg = document.getElementById('adminStatusMsg');
+  const adminTableWrap = document.getElementById('adminTableWrap');
+  const adminNewUser = document.getElementById('adminNewUser');
+  const adminNewWins = document.getElementById('adminNewWins');
+  const adminNewLosses = document.getElementById('adminNewLosses');
+  const adminAddUserBtn = document.getElementById('adminAddUserBtn');
+  const adminReloadBtn = document.getElementById('adminReloadBtn');
+  const adminSaveAllBtn = document.getElementById('adminSaveAllBtn');
 
   const chipText = document.getElementById('chipText');
   const chipText2 = document.getElementById('chipText2');
@@ -893,6 +992,7 @@
   let ownerALo = 0, ownerAHi = 0;
   let ownerBLo = 0, ownerBHi = 0;
 
+  // mode: 'ai' | 'local2p' | 'online' | 'leaderboard' | 'admin'
   let mode = 'local2p';
   let turn = 'A';
   let aiUnlocked = false;
@@ -919,7 +1019,7 @@
 
   let leaderboard = [];
   let rankSortMode = 'winRate';
-  const LB_STORAGE_KEY = 'rect_leaderboard_v2';
+  const LB_STORAGE_KEY = 'rect_leaderboard_v3';
 
   const TURN_TIMEOUT_MS = 2 * 60 * 1000;
   let turnDeadline = 0;
@@ -958,6 +1058,16 @@
     statusEl.className = cls;
   }
 
+  function showAdminMsg(text, ok = true) {
+    adminStatusMsg.textContent = text;
+    adminStatusMsg.className = 'admin-status-msg show ' + (ok ? 'ok' : 'err');
+  }
+
+  function clearAdminMsg() {
+    adminStatusMsg.textContent = '';
+    adminStatusMsg.className = 'admin-status-msg';
+  }
+
   function isBit(maskLo, maskHi, id) {
     return id < 20
       ? ((maskLo >> id) & 1) === 1
@@ -965,7 +1075,7 @@
   }
 
   function canHumanInteract() {
-    if (mode === 'leaderboard') return false;
+    if (mode === 'leaderboard' || mode === 'admin') return false;
     if (gameOver) return false;
     if (mode === 'ai') return turn === 'player' && !aiBusy;
     if (mode === 'local2p') return true;
@@ -1086,8 +1196,20 @@
       loginUserInput.style.display = 'inline-block';
       loginPassInput.style.display = 'inline-block';
     }
+
+    // admin 专属第五模式按钮
+    modeAdminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
+    if (!isAdmin() && mode === 'admin') {
+      mode = 'local2p';
+      updateModeUI();
+      resetLocal2PGame();
+    }
+
     refreshOnlinePresence();
     renderLeaderboard();
+    if (isAdmin() && mode === 'admin') {
+      renderAdminTable();
+    }
   }
 
   function validateUsername(u) {
@@ -1185,28 +1307,23 @@
   }
 
   // ============================================================
-  // 排行榜数据
+  // 排行榜数据（彻底修复编辑覆盖与计算问题）
   // ============================================================
   function normalizeLeaderboard(list) {
     const map = new Map();
     (list || []).forEach(item => {
       if (!item || !item.username) return;
-      const name = String(item.username);
+      const name = String(item.username).trim();
+      if (!name) return;
       const wins = Math.max(0, parseInt(item.wins, 10) || 0);
       const losses = Math.max(0, parseInt(item.losses, 10) || 0);
-      let total;
-      if (item.total !== undefined && item.total !== null && item.total !== '') {
-        total = Math.max(0, parseInt(item.total, 10) || 0);
+      const total = Math.max(0, parseInt(item.total, 10) || (wins + losses));
+
+      if (!map.has(name.toLowerCase())) {
+        map.set(name.toLowerCase(), { username: name, wins, losses, total });
       } else {
-        total = wins + losses;
-      }
-      if (!map.has(name)) {
-        map.set(name, { username: name, wins, losses, total });
-      } else {
-        const cur = map.get(name);
-        cur.wins = Math.max(cur.wins, wins);
-        cur.losses = Math.max(cur.losses, losses);
-        cur.total = Math.max(cur.total, total);
+        // 同玩家名覆盖为最新数据，不做 Math.max 防止管理员下调失效
+        map.set(name.toLowerCase(), { username: name, wins, losses, total });
       }
     });
     return Array.from(map.values());
@@ -1228,8 +1345,10 @@
     } catch (e) {}
   }
 
-  async function loadLeaderboard() {
-    leaderboard = loadLocalLeaderboard();
+  async function loadLeaderboard(showAdminFeedback = false) {
+    const localData = loadLocalLeaderboard();
+    let cloudOk = false;
+    let cloudRows = null;
 
     try {
       let data = null, error = null;
@@ -1237,43 +1356,65 @@
       if (error) {
         ({ data, error } = await sb.from('leaderboard').select('username,wins,losses'));
       }
-
       if (!error && Array.isArray(data)) {
-        const map = new Map();
-        leaderboard.forEach(p => map.set(p.username, { ...p }));
-        data.forEach(p => {
-          if (!p || !p.username) return;
-          const w = parseInt(p.wins, 10) || 0;
-          const l = parseInt(p.losses, 10) || 0;
-          const t = (p.total !== undefined && p.total !== null)
-            ? (parseInt(p.total, 10) || 0)
-            : (w + l);
-          if (!map.has(p.username)) {
-            map.set(p.username, { username: p.username, wins: w, losses: l, total: t });
-          } else {
-            const cur = map.get(p.username);
-            cur.wins = Math.max(cur.wins, w);
-            cur.losses = Math.max(cur.losses, l);
-            cur.total = Math.max(cur.total, t);
-          }
-        });
-        leaderboard = normalizeLeaderboard(Array.from(map.values()));
-        saveLocalLeaderboard();
+        cloudOk = true;
+        cloudRows = data;
       }
     } catch (e) {}
 
+    if (cloudOk && cloudRows) {
+      const map = new Map();
+      cloudRows.forEach(p => {
+        if (!p || !p.username) return;
+        const w = parseInt(p.wins, 10) || 0;
+        const l = parseInt(p.losses, 10) || 0;
+        const t = (p.total !== undefined && p.total !== null)
+          ? (parseInt(p.total, 10) || 0)
+          : (w + l);
+        map.set(String(p.username).toLowerCase(), {
+          username: String(p.username),
+          wins: w,
+          losses: l,
+          total: t
+        });
+      });
+      // 把仅存在于本地的玩家也保留，防止未同步丢失
+      localData.forEach(p => {
+        const key = p.username.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, p);
+        }
+      });
+      leaderboard = Array.from(map.values());
+      saveLocalLeaderboard();
+    } else {
+      leaderboard = localData;
+    }
+
     renderLeaderboard();
+    if (mode === 'admin') renderAdminTable();
+
+    if (showAdminFeedback) {
+      showAdminMsg(
+        cloudOk
+          ? '✅ 已从云端刷新排行榜数据，共 ' + leaderboard.length + ' 名玩家'
+          : '⚠️ 云端不可用，已显示本地保存的数据',
+        cloudOk
+      );
+    }
   }
 
   function ensurePlayerInLeaderboard(username) {
     if (!username) return;
-    let p = leaderboard.find(x => x.username === username);
+    const key = username.toLowerCase();
+    let p = leaderboard.find(x => x.username.toLowerCase() === key);
     if (!p) {
       p = { username, wins: 0, losses: 0, total: 0 };
       leaderboard.push(p);
       saveLocalLeaderboard();
     }
     renderLeaderboard();
+    if (mode === 'admin') renderAdminTable();
   }
 
   async function savePlayerStatsToSupabase(player) {
@@ -1300,7 +1441,7 @@
   async function recordResultForCurrentUser(isWin) {
     if (!currentUser) return;
     ensurePlayerInLeaderboard(currentUser);
-    const p = leaderboard.find(x => x.username === currentUser);
+    const p = leaderboard.find(x => x.username.toLowerCase() === currentUser.toLowerCase());
     if (!p) return;
 
     if (isWin) p.wins += 1;
@@ -1317,20 +1458,14 @@
     resultRecorded = true;
 
     if (mode === 'ai') {
-      if (loserActor === 'player') {
-        setStatus('你围成了矩形，你输了！', 'lose');
-      } else {
-        setStatus('电脑围成了矩形，你赢了！', 'win');
-      }
+      if (loserActor === 'player') setStatus('你围成了矩形，你输了！', 'lose');
+      else setStatus('电脑围成了矩形，你赢了！', 'win');
       return;
     }
 
     if (mode === 'local2p') {
-      if (loserActor === 'A') {
-        setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
-      } else {
-        setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
-      }
+      if (loserActor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
+      else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
       return;
     }
 
@@ -1348,11 +1483,6 @@
 
   function renderLeaderboard() {
     if (!leaderboardArea) return;
-
-    adminRankTools.style.display = isAdmin() ? 'block' : 'none';
-    if (!isAdmin()) {
-      adminEditPanel.style.display = 'none';
-    }
 
     const list = leaderboard.map(p => {
       const wins = p.wins;
@@ -1394,12 +1524,6 @@
       list.sort((a, b) => b.losses - a.losses || b.lossRate - a.lossRate || b.total - a.total || a.username.localeCompare(b.username));
     }
 
-    // 更新管理员玩家下拉
-    adminUserList.innerHTML = leaderboard
-      .map(p => `<option value="${escapeHtml(p.username)}"></option>`)
-      .join('');
-
-    const showEditCol = isAdmin();
     let html = `
       <table class="rank-table">
         <thead>
@@ -1408,24 +1532,22 @@
             <th>玩家</th>
             <th>总场数</th>
             <th>${metricTitle}</th>
-            ${showEditCol ? '<th>操作</th>' : ''}
           </tr>
         </thead>
         <tbody>
     `;
 
     if (list.length === 0) {
-      html += `<tr><td colspan="${showEditCol ? 5 : 4}" style="color:#6b7280;padding:18px;">暂无数据</td></tr>`;
+      html += `<tr><td colspan="4" style="color:#6b7280;padding:18px;">暂无数据</td></tr>`;
     } else {
       list.forEach((p, idx) => {
-        const isMe = currentUser && p.username === currentUser;
+        const isMe = currentUser && p.username.toLowerCase() === currentUser.toLowerCase();
         html += `
           <tr class="${isMe ? 'me' : ''}">
             <td>${idx + 1}</td>
             <td class="player-name">${escapeHtml(p.username)}${isMe ? '（我）' : ''}</td>
             <td>${p.total}</td>
             <td class="metric-val">${metricValue(p)}</td>
-            ${showEditCol ? `<td><button class="row-edit-btn" data-user="${escapeHtml(p.username)}">编辑</button></td>` : ''}
           </tr>
         `;
       });
@@ -1433,22 +1555,194 @@
 
     html += `</tbody></table>`;
     rankTableWrap.innerHTML = html;
+  }
 
-    // 绑定管理员行内编辑按钮
-    rankTableWrap.querySelectorAll('.row-edit-btn').forEach(btn => {
+  // ============================================================
+  // 第五模式：管理员数据管理表格（一次修改所有数据）
+  // ============================================================
+  function renderAdminTable() {
+    if (!isAdmin()) return;
+
+    if (leaderboard.length === 0) {
+      adminTableWrap.innerHTML = `<div style="color:#8a8aa8;padding:16px;text-align:center;">暂无玩家数据，可在上方添加玩家</div>`;
+      return;
+    }
+
+    // 按玩家名排序保持稳定
+    const rows = [...leaderboard].sort((a, b) => a.username.localeCompare(b.username));
+
+    let html = `
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>玩家名<br><span class="field-label-hint">不可为空</span></th>
+            <th>胜场<br><span class="field-label-hint">直接修改</span></th>
+            <th>败场<br><span class="field-label-hint">直接修改</span></th>
+            <th>总场数<br><span class="field-label-hint">改胜/负自动同步</span></th>
+            <th>胜率<br><span class="field-label-hint">胜场 ÷ 总场数</span></th>
+            <th>败率<br><span class="field-label-hint">败场 ÷ 总场数</span></th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    rows.forEach((p, idx) => {
+      const total = p.total;
+      const wr = total > 0 ? ((p.wins / total) * 100).toFixed(1) + '%' : '0.0%';
+      const lr = total > 0 ? ((p.losses / total) * 100).toFixed(1) + '%' : '0.0%';
+
+      html += `
+        <tr data-idx="${idx}">
+          <td>
+            <input class="name-input" type="text" data-field="username" value="${escapeAttr(p.username)}">
+          </td>
+          <td>
+            <input type="number" min="0" data-field="wins" value="${p.wins}">
+          </td>
+          <td>
+            <input type="number" min="0" data-field="losses" value="${p.losses}">
+          </td>
+          <td>
+            <input type="number" min="0" data-field="total" value="${total}">
+          </td>
+          <td class="live-rate" data-live="winRate">${wr}</td>
+          <td class="live-rate" data-live="lossRate">${lr}</td>
+          <td>
+            <button type="button" class="admin-delete-btn" data-del="${escapeAttr(p.username)}">删除</button>
+          </td>
+        </tr>
+      `;
+    });
+
+    html += `</tbody></table>`;
+    adminTableWrap.innerHTML = html;
+
+    // 绑定输入实时联动
+    adminTableWrap.querySelectorAll('tr').forEach(tr => {
+      const winsInput = tr.querySelector('input[data-field="wins"]');
+      const lossesInput = tr.querySelector('input[data-field="losses"]');
+      const totalInput = tr.querySelector('input[data-field="total"]');
+      const winRateCell = tr.querySelector('[data-live="winRate"]');
+      const lossRateCell = tr.querySelector('[data-live="lossRate"]');
+
+      function recalcLive(fromTotal = false) {
+        const w = Math.max(0, parseInt(winsInput.value, 10) || 0);
+        const l = Math.max(0, parseInt(lossesInput.value, 10) || 0);
+        let t;
+        if (fromTotal) {
+          t = Math.max(0, parseInt(totalInput.value, 10) || 0);
+        } else {
+          t = w + l;
+          totalInput.value = t;
+        }
+        const wr = t > 0 ? ((w / t) * 100).toFixed(1) + '%' : '0.0%';
+        const lr = t > 0 ? ((l / t) * 100).toFixed(1) + '%' : '0.0%';
+        winRateCell.textContent = wr;
+        lossRateCell.textContent = lr;
+      }
+
+      winsInput.addEventListener('input', () => recalcLive(false));
+      lossesInput.addEventListener('input', () => recalcLive(false));
+      totalInput.addEventListener('input', () => recalcLive(true));
+    });
+
+    // 删除按钮
+    adminTableWrap.querySelectorAll('[data-del]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const name = btn.dataset.user;
-        const p = leaderboard.find(x => x.username === name);
-        if (!p) return;
-        adminEditPanel.style.display = 'block';
-        adminToggleEditBtn.textContent = '收起编辑';
-        adminEditUser.value = p.username;
-        adminEditWins.value = p.wins;
-        adminEditLosses.value = p.losses;
-        adminEditTotal.value = p.total;
-        adminEditUser.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const name = btn.dataset.del;
+        if (!confirm('确认删除玩家「' + name + '」？')) return;
+        leaderboard = leaderboard.filter(x => x.username.toLowerCase() !== name.toLowerCase());
+        saveLocalLeaderboard();
+        renderLeaderboard();
+        renderAdminTable();
+        showAdminMsg('已删除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
       });
     });
+  }
+
+  function collectAdminTableData() {
+    const rows = adminTableWrap.querySelectorAll('tbody tr');
+    const result = [];
+    const seen = new Set();
+
+    rows.forEach(tr => {
+      const uInput = tr.querySelector('input[data-field="username"]');
+      const wInput = tr.querySelector('input[data-field="wins"]');
+      const lInput = tr.querySelector('input[data-field="losses"]');
+      const tInput = tr.querySelector('input[data-field="total"]');
+
+      const username = (uInput?.value || '').trim();
+      if (!username) return;
+      const wins = Math.max(0, parseInt(wInput?.value, 10) || 0);
+      const losses = Math.max(0, parseInt(lInput?.value, 10) || 0);
+      let total;
+      if (tInput && tInput.value !== '') {
+        total = Math.max(0, parseInt(tInput.value, 10) || 0);
+      } else {
+        total = wins + losses;
+      }
+
+      const key = username.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      result.push({ username, wins, losses, total });
+    });
+
+    return result;
+  }
+
+  async function saveAllAdminData() {
+    if (!isAdmin()) return;
+    clearAdminMsg();
+
+    const newData = collectAdminTableData();
+    if (newData.length === 0) {
+      showAdminMsg('⚠️ 没有可保存的玩家数据', false);
+      return;
+    }
+
+    leaderboard = normalizeLeaderboard(newData);
+    saveLocalLeaderboard();
+
+    // 同步写入云端
+    let cloudSaved = 0;
+    let cloudFailed = 0;
+    for (const p of leaderboard) {
+      try {
+        const { error } = await sb.from('leaderboard').upsert({
+          username: p.username,
+          wins: p.wins,
+          losses: p.losses,
+          total: p.total,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'username' });
+
+        if (error) {
+          const retry = await sb.from('leaderboard').upsert({
+            username: p.username,
+            wins: p.wins,
+            losses: p.losses,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'username' });
+          if (retry.error) cloudFailed++;
+          else cloudSaved++;
+        } else {
+          cloudSaved++;
+        }
+      } catch (e) {
+        cloudFailed++;
+      }
+    }
+
+    renderLeaderboard();
+    renderAdminTable();
+
+    if (cloudFailed === 0) {
+      showAdminMsg('✅ 保存成功！已更新 ' + leaderboard.length + ' 名玩家（云端已同步），四项排行榜已生效', true);
+    } else {
+      showAdminMsg('✅ 本地保存成功（' + leaderboard.length + ' 名玩家），但云端有 ' + cloudFailed + ' 条未同步（请检查 Supabase 权限/表结构）', true);
+    }
   }
 
   function escapeHtml(s) {
@@ -1461,62 +1755,9 @@
     }[m]));
   }
 
-  // 管理员编辑表单联动
-  adminToggleEditBtn.addEventListener('click', () => {
-    const open = adminEditPanel.style.display === 'block';
-    adminEditPanel.style.display = open ? 'none' : 'block';
-    adminToggleEditBtn.textContent = open ? '展开编辑' : '收起编辑';
-  });
-
-  adminEditUser.addEventListener('input', () => {
-    const name = adminEditUser.value.trim().toLowerCase();
-    const p = leaderboard.find(x => x.username.toLowerCase() === name);
-    if (p) {
-      adminEditWins.value = p.wins;
-      adminEditLosses.value = p.losses;
-      adminEditTotal.value = p.total;
-    }
-  });
-
-  adminSaveBtn.addEventListener('click', async () => {
-    if (!isAdmin()) return;
-    const username = adminEditUser.value.trim();
-    if (!username) {
-      alert('请输入玩家名');
-      return;
-    }
-    if (!validateUsername(username)) {
-      alert('玩家名需为 2~16 位中文、字母、数字或下划线');
-      return;
-    }
-
-    const wins = Math.max(0, parseInt(adminEditWins.value, 10) || 0);
-    const losses = Math.max(0, parseInt(adminEditLosses.value, 10) || 0);
-    let total;
-    if (adminEditTotal.value === '' || adminEditTotal.value === null) {
-      total = wins + losses;
-    } else {
-      total = Math.max(0, parseInt(adminEditTotal.value, 10) || 0);
-    }
-
-    const lower = username.toLowerCase();
-    let p = leaderboard.find(x => x.username.toLowerCase() === lower);
-    if (!p) {
-      p = { username, wins, losses, total };
-      leaderboard.push(p);
-    } else {
-      p.username = username;
-      p.wins = wins;
-      p.losses = losses;
-      p.total = total;
-    }
-
-    leaderboard = normalizeLeaderboard(leaderboard);
-    saveLocalLeaderboard();
-    renderLeaderboard();
-    await savePlayerStatsToSupabase(p);
-    setStatus('已保存玩家数据：' + username, 'win');
-  });
+  function escapeAttr(s) {
+    return escapeHtml(s);
+  }
 
   // ============================================================
   // 棋盘上方玩家名显示
@@ -1775,19 +2016,22 @@
 
   function updateModeUI() {
     modeAiBtn.style.display = aiUnlocked ? '' : 'none';
+    modeAdminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
 
     modeAiBtn.classList.toggle('active', mode === 'ai');
     modeLocalBtn.classList.toggle('active', mode === 'local2p');
     modeOnlineBtn.classList.toggle('active', mode === 'online');
     modeRankBtn.classList.toggle('active', mode === 'leaderboard');
+    modeAdminBtn.classList.toggle('active', mode === 'admin');
 
     onlinePanel.style.display = mode === 'online' ? 'flex' : 'none';
     leaveRoomBtn.style.display = (mode === 'online' && channel) ? 'inline-block' : 'none';
 
-    gameArea.style.display = mode === 'leaderboard' ? 'none' : 'flex';
+    gameArea.style.display = (mode === 'leaderboard' || mode === 'admin') ? 'none' : 'flex';
     leaderboardArea.style.display = mode === 'leaderboard' ? 'block' : 'none';
+    adminArea.style.display = mode === 'admin' ? 'block' : 'none';
 
-    if (mode === 'leaderboard' || mode !== 'online') {
+    if (mode === 'leaderboard' || mode === 'admin' || mode !== 'online') {
       clearTurnTimer();
     }
   }
@@ -1955,15 +2199,9 @@
         updateRoomInfo();
       }
 
-      // 更新玩家名
-      if (top2[0]) {
-        onlineNames.A = top2[0].name || '蓝线玩家';
-      }
-      if (top2[1]) {
-        onlineNames.B = top2[1].name || '粉线玩家';
-      } else {
-        onlineNames.B = '';
-      }
+      if (top2[0]) onlineNames.A = top2[0].name || '蓝线玩家';
+      if (top2[1]) onlineNames.B = top2[1].name || '粉线玩家';
+      else onlineNames.B = '';
 
       if (top2.length < 2) {
         onlinePhase = 'waiting';
@@ -2271,6 +2509,56 @@
     loadLeaderboard();
   });
 
+  modeAdminBtn.addEventListener('click', async () => {
+    if (!isAdmin()) return;
+    if (mode === 'online' && channel) {
+      await leaveOnline();
+    }
+    mode = 'admin';
+    updateModeUI();
+    clearAdminMsg();
+    renderAdminTable();
+  });
+
+  adminAddUserBtn.addEventListener('click', () => {
+    if (!isAdmin()) return;
+    const name = adminNewUser.value.trim();
+    if (!validateUsername(name)) {
+      showAdminMsg('⚠️ 玩家名需为 2~16 位中文、字母、数字或下划线', false);
+      return;
+    }
+    const wins = Math.max(0, parseInt(adminNewWins.value, 10) || 0);
+    const losses = Math.max(0, parseInt(adminNewLosses.value, 10) || 0);
+    const key = name.toLowerCase();
+
+    let p = leaderboard.find(x => x.username.toLowerCase() === key);
+    if (p) {
+      p.wins = wins;
+      p.losses = losses;
+      p.total = wins + losses;
+    } else {
+      leaderboard.push({ username: name, wins, losses, total: wins + losses });
+    }
+
+    leaderboard = normalizeLeaderboard(leaderboard);
+    saveLocalLeaderboard();
+    adminNewUser.value = '';
+    adminNewWins.value = 0;
+    adminNewLosses.value = 0;
+
+    renderAdminTable();
+    renderLeaderboard();
+    showAdminMsg('已添加/更新玩家：' + name + '（点击“保存全部修改”同步云端）', true);
+  });
+
+  adminReloadBtn.addEventListener('click', async () => {
+    if (!isAdmin()) return;
+    await loadLeaderboard(true);
+    renderAdminTable();
+  });
+
+  adminSaveAllBtn.addEventListener('click', saveAllAdminData);
+
   joinRoomBtn.addEventListener('click', () => joinRoom(roomInput.value));
   roomInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') joinRoom(roomInput.value);
@@ -2293,7 +2581,7 @@
       return;
     }
 
-    if (mode === 'leaderboard') return;
+    if (mode === 'leaderboard' || mode === 'admin') return;
 
     if (!channel) {
       resetBoardOnly();
