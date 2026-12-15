@@ -173,7 +173,6 @@
     font-weight: 600;
   }
 
-  /* 棋盘与右侧历史记录布局 */
   #gameStage {
     display: flex;
     align-items: flex-start;
@@ -198,7 +197,6 @@
     height: min(88vw, 480px);
   }
 
-  /* 同屏双人右侧近10局记录 */
   #localHistoryPanel {
     display: none;
     width: 150px;
@@ -403,7 +401,6 @@
     font-weight: 700;
   }
 
-  /* 第五模式：管理员数据管理 */
   #adminArea {
     display: none;
     width: min(96vw, 860px);
@@ -532,6 +529,12 @@
   table.admin-table input:focus {
     border-color: #ffd700;
     box-shadow: 0 0 8px rgba(255,215,0,0.3);
+  }
+  table.admin-table input[readonly] {
+    color: #8a8aa8;
+    border-color: rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.03);
+    cursor: not-allowed;
   }
   table.admin-table input.name-input {
     width: 130px;
@@ -713,7 +716,6 @@
   <div id="roomInfo" class="room-info"></div>
   <div id="timerInfo" class="room-info"></div>
 
-  <!-- 棋盘区域 + 同屏右侧记录 -->
   <div id="gameStage">
     <div id="gameArea">
       <div class="turn-chip" id="turnChip">
@@ -776,7 +778,7 @@
 
     <div id="adminTableWrap"></div>
     <div class="admin-note">
-      说明：直接修改每行的「胜场」「败场」或「总场数」，右侧「胜率 / 败率」会实时重算；<br>
+      说明：修改「胜场」或「败场」时，「总场数」会自动设置为两者之和（只读），胜率与败率实时重算；<br>
       点击「保存全部修改」会一次写入本地并同步到 Supabase 云端表 <code>leaderboard</code>。
     </div>
   </div>
@@ -1096,7 +1098,6 @@
   let aiBusy = false;
   let previewLine = null;
 
-  // 同屏双人近10局记录（内存，不保存）
   let local2pHistory = [];
 
   const myId = (crypto && crypto.randomUUID)
@@ -1112,10 +1113,11 @@
   let onlineNames = { A: '', B: '' };
 
   let currentUser = null;
+  let leaderboardLoaded = false;
 
   let leaderboard = [];
   let rankSortMode = 'winRate';
-  const LB_STORAGE_KEY = 'rect_leaderboard_v4';
+  const LB_STORAGE_KEY = 'rect_leaderboard_v5';
 
   const TURN_TIMEOUT_MS = 2 * 60 * 1000;
   let turnDeadline = 0;
@@ -1179,9 +1181,6 @@
     return false;
   }
 
-  // ============================================================
-  // 同屏双人右侧近10局渲染
-  // ============================================================
   function renderLocalHistory() {
     if (!localHistoryList) return;
     if (local2pHistory.length === 0) {
@@ -1195,9 +1194,6 @@
     }).join('');
   }
 
-  // ============================================================
-  // 联机 2 分钟计时器
-  // ============================================================
   function formatTime(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     const m = Math.floor(s / 60);
@@ -1287,9 +1283,6 @@
     }
   }
 
-  // ============================================================
-  // Supabase Auth
-  // ============================================================
   function updateAuthUI() {
     if (currentUser) {
       authStatus.textContent = '已登录：' + currentUser;
@@ -1358,7 +1351,9 @@
     currentUser = rawUser.includes('@') ? emailToUsername(email) : rawUser.toLowerCase();
     loginUserInput.value = '';
     loginPassInput.value = '';
-    ensurePlayerInLeaderboard(currentUser);
+    if (leaderboardLoaded) {
+      ensurePlayerInLeaderboard(currentUser);
+    }
     updateAuthUI();
     setStatus('已登录：' + currentUser, 'win');
   }
@@ -1403,7 +1398,9 @@
       currentUser = rawUser.toLowerCase();
       loginUserInput.value = '';
       loginPassInput.value = '';
-      ensurePlayerInLeaderboard(currentUser);
+      if (leaderboardLoaded) {
+        ensurePlayerInLeaderboard(currentUser);
+      }
       updateAuthUI();
       setStatus('注册并登录成功，欢迎 ' + currentUser, 'win');
     } else {
@@ -1418,7 +1415,7 @@
   }
 
   // ============================================================
-  // 云端保存与本地缓存（修复刷新丢失）
+  // 排行榜持久化（强制 total = wins + losses）
   // ============================================================
   function normalizeLeaderboard(list) {
     const map = new Map();
@@ -1428,7 +1425,7 @@
       if (!name) return;
       const wins = Math.max(0, parseInt(item.wins, 10) || 0);
       const losses = Math.max(0, parseInt(item.losses, 10) || 0);
-      const total = Math.max(0, parseInt(item.total, 10) || (wins + losses));
+      const total = wins + losses;
       const dirty = !!item.dirty;
       map.set(name.toLowerCase(), { username: name, wins, losses, total, dirty });
     });
@@ -1455,25 +1452,23 @@
     if (!player || !player.username) {
       return { ok: false, error: '无效玩家名' };
     }
+    const total = player.wins + player.losses;
+    player.total = total;
     try {
-      // 不带 updated_at，避免表里没有该列导致 400
       let { error } = await sb.from('leaderboard').upsert({
         username: player.username,
         wins: player.wins,
         losses: player.losses,
-        total: player.total
+        total: total
       }, { onConflict: 'username' });
 
       if (error) {
-        // 如果表里没有 total 列，回退为只写 wins/losses
         const retry = await sb.from('leaderboard').upsert({
           username: player.username,
           wins: player.wins,
           losses: player.losses
         }, { onConflict: 'username' });
-        if (!retry.error) {
-          return { ok: true };
-        }
+        if (!retry.error) return { ok: true };
         return { ok: false, error: retry.error.message || error.message };
       }
       return { ok: true };
@@ -1481,8 +1476,6 @@
       return { ok: false, error: e.message || String(e) };
     }
   }
-
-  let lastCloudError = '';
 
   async function loadLeaderboard(showAdminFeedback = false) {
     const localData = loadLocalLeaderboard();
@@ -1506,8 +1499,6 @@
       cloudErrMsg = e.message || String(e);
     }
 
-    lastCloudError = cloudErrMsg;
-
     if (cloudOk && cloudRows) {
       const localMap = new Map();
       localData.forEach(p => localMap.set(p.username.toLowerCase(), p));
@@ -1517,14 +1508,11 @@
         if (!p || !p.username) return;
         const w = parseInt(p.wins, 10) || 0;
         const l = parseInt(p.losses, 10) || 0;
-        const t = (p.total !== undefined && p.total !== null)
-          ? (parseInt(p.total, 10) || 0)
-          : (w + l);
         cloudMap.set(String(p.username).toLowerCase(), {
           username: String(p.username),
           wins: w,
           losses: l,
-          total: t,
+          total: w + l,
           dirty: false
         });
       });
@@ -1537,21 +1525,16 @@
         const cl = cloudMap.get(key);
 
         if (loc && loc.dirty) {
-          // 本地有未同步的修改：保留本地并尝试重新上传
-          merged.push({ ...loc });
+          merged.push({ ...loc, total: loc.wins + loc.losses });
           const res = await syncPlayerToCloud(loc);
           if (res.ok) {
             loc.dirty = false;
             saveLocalLeaderboard();
           }
-        } else if (cl && loc) {
-          // 两边都有且本地干净：用云端为准（修复本地旧0覆盖云端，且避免本地0覆盖云端）
-          merged.push({ ...cl });
         } else if (cl) {
           merged.push({ ...cl });
         } else if (loc) {
-          // 仅本地有：尝试上传
-          merged.push({ ...loc });
+          merged.push({ ...loc, total: loc.wins + loc.losses });
           const res = await syncPlayerToCloud(loc);
           if (res.ok) {
             loc.dirty = false;
@@ -1563,7 +1546,6 @@
       leaderboard = normalizeLeaderboard(merged);
       saveLocalLeaderboard();
     } else {
-      // 云端不可用时使用本地缓存
       leaderboard = localData;
     }
 
@@ -1581,12 +1563,16 @@
 
   function ensurePlayerInLeaderboard(username) {
     if (!username) return;
+    if (!leaderboardLoaded) return; // 关键：未加载完排行榜前绝不覆盖
+
     const key = username.toLowerCase();
     let p = leaderboard.find(x => x.username.toLowerCase() === key);
     if (!p) {
-      p = { username, wins: 0, losses: 0, total: 0, dirty: true };
+      p = { username, wins: 0, losses: 0, total: 0, dirty: false };
       leaderboard.push(p);
       saveLocalLeaderboard();
+      renderLeaderboard();
+      if (mode === 'admin') renderAdminTable();
       syncPlayerToCloud(p).then(res => {
         if (res.ok) {
           p.dirty = false;
@@ -1594,12 +1580,12 @@
         }
       });
     }
-    renderLeaderboard();
-    if (mode === 'admin') renderAdminTable();
   }
 
   async function recordResultForCurrentUser(isWin) {
     if (!currentUser) return { ok: false, error: '未登录' };
+    if (!leaderboardLoaded) await loadLeaderboard();
+
     ensurePlayerInLeaderboard(currentUser);
     const p = leaderboard.find(x => x.username.toLowerCase() === currentUser.toLowerCase());
     if (!p) return { ok: false, error: '找不到玩家记录' };
@@ -1617,8 +1603,6 @@
     if (res.ok) {
       p.dirty = false;
       saveLocalLeaderboard();
-    } else {
-      lastCloudError = res.error;
     }
     return res;
   }
@@ -1665,7 +1649,7 @@
     const list = leaderboard.map(p => {
       const wins = p.wins;
       const losses = p.losses;
-      const total = p.total;
+      const total = wins + losses;
       const winRate = total > 0 ? wins / total : 0;
       const lossRate = total > 0 ? losses / total : 0;
       return { username: p.username, wins, losses, total, winRate, lossRate };
@@ -1736,7 +1720,7 @@
   }
 
   // ============================================================
-  // 管理员数据管理表格
+  // 管理员数据管理（总场数自动只读 = 胜场 + 败场）
   // ============================================================
   function renderAdminTable() {
     if (!isAdmin()) return;
@@ -1755,7 +1739,7 @@
             <th>玩家名<br><span class="field-label-hint">不可为空</span></th>
             <th>胜场<br><span class="field-label-hint">直接修改</span></th>
             <th>败场<br><span class="field-label-hint">直接修改</span></th>
-            <th>总场数<br><span class="field-label-hint">改胜/负自动同步</span></th>
+            <th>总场数<br><span class="field-label-hint">自动 = 胜 + 败</span></th>
             <th>胜率<br><span class="field-label-hint">胜场 ÷ 总场数</span></th>
             <th>败率<br><span class="field-label-hint">败场 ÷ 总场数</span></th>
             <th>操作</th>
@@ -1765,9 +1749,11 @@
     `;
 
     rows.forEach((p, idx) => {
-      const total = p.total;
-      const wr = total > 0 ? ((p.wins / total) * 100).toFixed(1) + '%' : '0.0%';
-      const lr = total > 0 ? ((p.losses / total) * 100).toFixed(1) + '%' : '0.0%';
+      const w = p.wins;
+      const l = p.losses;
+      const total = w + l;
+      const wr = total > 0 ? ((w / total) * 100).toFixed(1) + '%' : '0.0%';
+      const lr = total > 0 ? ((l / total) * 100).toFixed(1) + '%' : '0.0%';
 
       html += `
         <tr data-idx="${idx}">
@@ -1775,13 +1761,13 @@
             <input class="name-input" type="text" data-field="username" value="${escapeAttr(p.username)}">
           </td>
           <td>
-            <input type="number" min="0" data-field="wins" value="${p.wins}">
+            <input type="number" min="0" data-field="wins" value="${w}">
           </td>
           <td>
-            <input type="number" min="0" data-field="losses" value="${p.losses}">
+            <input type="number" min="0" data-field="losses" value="${l}">
           </td>
           <td>
-            <input type="number" min="0" data-field="total" value="${total}">
+            <input type="number" data-field="total" value="${total}" readonly tabindex="-1">
           </td>
           <td class="live-rate" data-live="winRate">${wr}</td>
           <td class="live-rate" data-live="lossRate">${lr}</td>
@@ -1802,25 +1788,19 @@
       const winRateCell = tr.querySelector('[data-live="winRate"]');
       const lossRateCell = tr.querySelector('[data-live="lossRate"]');
 
-      function recalcLive(fromTotal = false) {
+      function recalcLive() {
         const w = Math.max(0, parseInt(winsInput.value, 10) || 0);
         const l = Math.max(0, parseInt(lossesInput.value, 10) || 0);
-        let t;
-        if (fromTotal) {
-          t = Math.max(0, parseInt(totalInput.value, 10) || 0);
-        } else {
-          t = w + l;
-          totalInput.value = t;
-        }
+        const t = w + l;
+        totalInput.value = t;
         const wr = t > 0 ? ((w / t) * 100).toFixed(1) + '%' : '0.0%';
         const lr = t > 0 ? ((l / t) * 100).toFixed(1) + '%' : '0.0%';
         winRateCell.textContent = wr;
         lossRateCell.textContent = lr;
       }
 
-      winsInput.addEventListener('input', () => recalcLive(false));
-      lossesInput.addEventListener('input', () => recalcLive(false));
-      totalInput.addEventListener('input', () => recalcLive(true));
+      winsInput.addEventListener('input', recalcLive);
+      lossesInput.addEventListener('input', recalcLive);
     });
 
     adminTableWrap.querySelectorAll('[data-del]').forEach(btn => {
@@ -1831,7 +1811,7 @@
         saveLocalLeaderboard();
         renderLeaderboard();
         renderAdminTable();
-        showAdminMsg('已从本地列表移除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
+        showAdminMsg('已从列表移除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
       });
     });
   }
@@ -1845,18 +1825,12 @@
       const uInput = tr.querySelector('input[data-field="username"]');
       const wInput = tr.querySelector('input[data-field="wins"]');
       const lInput = tr.querySelector('input[data-field="losses"]');
-      const tInput = tr.querySelector('input[data-field="total"]');
 
       const username = (uInput?.value || '').trim();
       if (!username) return;
       const wins = Math.max(0, parseInt(wInput?.value, 10) || 0);
       const losses = Math.max(0, parseInt(lInput?.value, 10) || 0);
-      let total;
-      if (tInput && tInput.value !== '') {
-        total = Math.max(0, parseInt(tInput.value, 10) || 0);
-      } else {
-        total = wins + losses;
-      }
+      const total = wins + losses;
 
       const key = username.toLowerCase();
       if (seen.has(key)) return;
@@ -1905,7 +1879,7 @@
       showAdminMsg(
         '⚠️ 本地已保存，但云端有 ' + errors.length + ' 条失败。\n' +
         '具体报错：' + firstErr + '\n' +
-        '请确认已在 Supabase 运行建表与 RLS 策略 SQL。',
+        '请确认已在 Supabase SQL Editor 运行建表与 RLS 策略 SQL。',
         false
       );
     }
@@ -1925,9 +1899,6 @@
     return escapeHtml(s);
   }
 
-  // ============================================================
-  // 棋盘上方玩家名显示
-  // ============================================================
   function updateChip() {
     if (mode === 'ai') {
       chipText.textContent = '蓝线：你';
@@ -2675,7 +2646,7 @@
     }
     mode = 'leaderboard';
     updateModeUI();
-    loadLeaderboard();
+    await loadLeaderboard();
   });
 
   modeAdminBtn.addEventListener('click', async () => {
@@ -2830,6 +2801,10 @@
   });
 
   async function init() {
+    // 关键：先加载云端+本地排行榜，再恢复登录，避免空列表覆盖数据
+    await loadLeaderboard();
+    leaderboardLoaded = true;
+
     const { data: sessionData } = await sb.auth.getSession();
     if (sessionData && sessionData.session && sessionData.session.user) {
       currentUser = emailToUsername(sessionData.session.user.email);
@@ -2851,7 +2826,6 @@
       }
     });
 
-    await loadLeaderboard();
     updateAuthUI();
 
     aiUnlocked = false;
