@@ -104,7 +104,7 @@
     flex-wrap: wrap;
     justify-content: center;
   }
-  .mode-bar button, .online-panel button, #restartBtn, .link-btn {
+  .mode-bar button, .online-panel button, #restartBtn {
     background: rgba(79, 195, 247, 0.12);
     color: #4fc3f7;
     border: 1px solid rgba(79, 195, 247, 0.4);
@@ -115,11 +115,11 @@
     letter-spacing: 1px;
     transition: all 0.2s;
   }
-  .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover, .link-btn:hover {
+  .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover {
     background: rgba(79, 195, 247, 0.25);
     box-shadow: 0 0 16px rgba(79,195,247,0.3);
   }
-  .mode-bar button:active, .online-panel button:active, #restartBtn:active, .link-btn:active {
+  .mode-bar button:active, .online-panel button:active, #restartBtn:active {
     transform: scale(0.97);
   }
   .mode-bar button.active {
@@ -168,20 +168,6 @@
     letter-spacing: 0.5px;
     text-align: center;
     max-width: 92vw;
-  }
-  .admin-note {
-    font-size: 11px;
-    color: #5b6480;
-    text-align: center;
-    max-width: 420px;
-    line-height: 1.6;
-    display: none;
-  }
-  .admin-note code {
-    color: #7aa7c7;
-    background: rgba(79,195,247,0.08);
-    padding: 1px 4px;
-    border-radius: 4px;
   }
   .controls {
     display: flex;
@@ -243,14 +229,10 @@
 
   <svg id="board" viewBox="0 0 480 480"></svg>
 
-  <div id="status" class="info">点击两个同一行/同一列的圆点连线</div>
+  <div id="status" class="info">点击两个同一行或同一列的圆点连线</div>
 
   <div class="controls">
     <button id="restartBtn">重新开始</button>
-  </div>
-
-  <div class="admin-note" id="adminNote">
-    站长配置说明：联机对战需要在源码顶部将 <code>SUPABASE_URL</code> 和 <code>SUPABASE_ANON_KEY</code> 替换为 Supabase 项目的真实值（免费注册即可）。未配置时仍可使用「单机 vs AI」和「同屏双人」。
   </div>
 
   <div class="rules">
@@ -262,20 +244,12 @@
 <script>
 (() => {
   // ============================================================
-  // 1. Supabase 配置（站长填写；不填也能玩单机和同屏双人）
+  // 1. Supabase 配置（已填入你的项目信息）
   // ============================================================
-  const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+  const SUPABASE_URL = 'https://prcazbddzeserhgxhkph.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_EsYIRyVb_sksWgOm_45XLA_YCcnCa_A';
 
-  const sbConfigured =
-    SUPABASE_URL.startsWith('https://') &&
-    !SUPABASE_URL.includes('YOUR_SUPABASE_URL') &&
-    SUPABASE_ANON_KEY.length > 20 &&
-    !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
-
-  const sb = (window.supabase && sbConfigured)
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   // ============================================================
   // 2. 游戏常量与预计算
@@ -384,7 +358,7 @@
   }
 
   // ============================================================
-  // 3. AI 搜索（保留原逻辑）
+  // 3. AI 搜索
   // ============================================================
   let searchStart = 0;
   const TIME_LIMIT = 320;
@@ -530,9 +504,7 @@
   const roomInput = document.getElementById('roomInput');
   const joinRoomBtn = document.getElementById('joinRoomBtn');
   const leaveRoomBtn = document.getElementById('leaveRoomBtn');
-  const roomHint = document.getElementById('roomHint');
   const roomInfo = document.getElementById('roomInfo');
-  const adminNote = document.getElementById('adminNote');
 
   const chipText = document.getElementById('chipText');
   const chipText2 = document.getElementById('chipText2');
@@ -541,12 +513,8 @@
   let ownerALo = 0, ownerAHi = 0;
   let ownerBLo = 0, ownerBHi = 0;
 
-  // mode: 'ai' | 'local2p' | 'online'
-  let mode = 'ai';
-
-  // ai: 'player' | 'ai'
-  // local2p / online: 'A' | 'B'
-  let turn = 'player';
+  let mode = 'ai'; // 'ai' | 'local2p' | 'online'
+  let turn = 'player'; // ai: 'player'|'ai'; 其他: 'A'|'B'
 
   let gameOver = false;
   let selected = null;
@@ -562,10 +530,6 @@
   let mySeat = null; // 'A' | 'B'
   let onlinePhase = 'idle'; // idle | connecting | waiting | playing | over | full
   let hadOpponent = false;
-
-  if (!sbConfigured) {
-    adminNote.style.display = 'block';
-  }
 
   function pos(r, c) {
     return { x: MARGIN + c * STEP, y: MARGIN + r * STEP };
@@ -777,6 +741,7 @@
 
     if (lost) {
       gameOver = true;
+      if (mode === 'online') onlinePhase = 'over';
       highlightLosingRect(stateLo, stateHi);
 
       if (mode === 'ai') {
@@ -845,10 +810,6 @@
 
     onlinePanel.style.display = mode === 'online' ? 'flex' : 'none';
     leaveRoomBtn.style.display = (mode === 'online' && channel) ? 'inline-block' : 'none';
-
-    if (!sbConfigured) {
-      adminNote.style.display = 'block';
-    }
   }
 
   function updateRoomInfo() {
@@ -896,13 +857,6 @@
   }
 
   async function joinRoom(rawCode) {
-    // 未配置时给玩家友好提示，而不是甩英文变量名
-    if (!sb) {
-      setStatus('联机房间暂未开启（站长尚未配置联机服务）。你可以先玩「单机 vs AI」或「同屏双人」。', 'warn');
-      roomHint.textContent = '若你是站长：在源码顶部填入 Supabase 的 URL 与 anon key 即可开启跨设备联机。';
-      return;
-    }
-
     const code = String(rawCode || '').trim().toUpperCase().slice(0, 8);
     if (!code || code.length < 2) {
       setStatus('请先输入 2～8 位房间号，例如 8888 或 ABCD', 'warn');
@@ -1003,7 +957,6 @@
         return;
       }
 
-      // 两人都在
       hadOpponent = true;
 
       if (onlinePhase === 'waiting' || onlinePhase === 'connecting') {
@@ -1268,14 +1221,7 @@
     updateModeUI();
     updateRoomInfo();
     render();
-
-    if (!sbConfigured) {
-      setStatus('联机功能暂未开启（站长尚未配置联机服务）。你可以先玩「单机 vs AI」或「同屏双人」。', 'warn');
-      roomHint.textContent = '若你是站长：在源码顶部填入 Supabase 的 URL 与 anon key 即可开启跨设备联机。';
-    } else {
-      setStatus('输入房间号后点击「进入房间」；同一房间号的前两人自动配对', 'info');
-      roomHint.textContent = '同一房间号的前两人自动配对：先进入者是先手（蓝线），后进入者是后手（粉线）。';
-    }
+    setStatus('输入房间号后点击「进入房间」；同一房间号的前两人自动配对', 'info');
   });
 
   joinRoomBtn.addEventListener('click', () => joinRoom(roomInput.value));
@@ -1300,8 +1246,7 @@
       return;
     }
 
-    // 联机
-    if (!channel || !sbConfigured) {
+    if (!channel) {
       resetBoardOnly();
       render();
       return;
