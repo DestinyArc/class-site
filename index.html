@@ -65,7 +65,7 @@
     box-shadow: 0 0 10px rgba(79,195,247,0.28);
   }
   .auth-bar button, .mode-bar button, .online-panel button, #restartBtn, .rank-tabs button,
-  .admin-toolbar button, .admin-table button, .admin-btn {
+  .admin-toolbar button, .admin-table button {
     background: rgba(79, 195, 247, 0.12);
     color: #4fc3f7;
     border: 1px solid rgba(79, 195, 247, 0.4);
@@ -77,12 +77,12 @@
     transition: all 0.2s;
   }
   .auth-bar button:hover, .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover,
-  .rank-tabs button:hover, .admin-toolbar button:hover, .admin-table button:hover, .admin-btn:hover {
+  .rank-tabs button:hover, .admin-toolbar button:hover, .admin-table button:hover {
     background: rgba(79, 195, 247, 0.25);
     box-shadow: 0 0 14px rgba(79,195,247,0.3);
   }
   .auth-bar button:active, .mode-bar button:active, .online-panel button:active, #restartBtn:active,
-  .rank-tabs button:active, .admin-toolbar button:active, .admin-table button:active, .admin-btn:active {
+  .rank-tabs button:active, .admin-toolbar button:active, .admin-table button:active {
     transform: scale(0.97);
   }
   .auth-user {
@@ -173,6 +173,16 @@
     font-weight: 600;
   }
 
+  /* 棋盘与右侧历史记录布局 */
+  #gameStage {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
   #gameArea {
     display: flex;
     flex-direction: column;
@@ -184,9 +194,69 @@
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(79,195,247,0.15);
     user-select: none;
-    width: min(92vw, 480px);
-    height: min(92vw, 480px);
+    width: min(88vw, 480px);
+    height: min(88vw, 480px);
   }
+
+  /* 同屏双人右侧近10局记录 */
+  #localHistoryPanel {
+    display: none;
+    width: 150px;
+    background: rgba(15, 22, 41, 0.82);
+    border: 1px solid rgba(79, 195, 247, 0.22);
+    border-radius: 14px;
+    padding: 12px 10px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+  }
+  #localHistoryPanel h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: #4fc3f7;
+    text-align: center;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(79,195,247,0.15);
+    padding-bottom: 6px;
+  }
+  #localHistoryList {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 80px;
+    align-items: center;
+  }
+  .history-badge {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 6px;
+    border-radius: 8px;
+    letter-spacing: 1px;
+  }
+  .history-badge.win-a {
+    color: #4fc3f7;
+    background: rgba(79, 195, 247, 0.15);
+    border: 1px solid rgba(79, 195, 247, 0.4);
+  }
+  .history-badge.win-b {
+    color: #ff80ab;
+    background: rgba(255, 128, 171, 0.15);
+    border: 1px solid rgba(255, 128, 171, 0.4);
+  }
+  .history-empty {
+    font-size: 12px;
+    color: #6b7280;
+    text-align: center;
+    padding: 12px 0;
+  }
+  .history-sub {
+    margin: 10px 0 0;
+    font-size: 10px;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.5;
+  }
+
   .dot {
     fill: #4a5568;
     cursor: pointer;
@@ -408,6 +478,8 @@
     padding: 6px 10px;
     border-radius: 8px;
     display: none;
+    white-space: pre-wrap;
+    line-height: 1.5;
   }
   .admin-status-msg.show {
     display: block;
@@ -469,10 +541,6 @@
     font-weight: 700;
     color: #4fc3f7;
   }
-  .live-total {
-    font-weight: 700;
-    color: #cbd5e1;
-  }
   .admin-note {
     margin-top: 10px;
     font-size: 12px;
@@ -486,6 +554,18 @@
     }
     table.admin-table {
       min-width: 680px;
+    }
+    #localHistoryPanel {
+      width: min(88vw, 480px);
+    }
+    #localHistoryList {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .history-badge {
+      width: auto;
+      min-width: 48px;
     }
   }
 
@@ -633,26 +713,37 @@
   <div id="roomInfo" class="room-info"></div>
   <div id="timerInfo" class="room-info"></div>
 
-  <div id="gameArea">
-    <div class="turn-chip" id="turnChip">
-      <span class="dot-blue"></span><span id="chipText">蓝线：玩家 A</span>
-      <span style="opacity:0.35">|</span>
-      <span class="dot-pink"></span><span id="chipText2">粉线：玩家 B</span>
+  <!-- 棋盘区域 + 同屏右侧记录 -->
+  <div id="gameStage">
+    <div id="gameArea">
+      <div class="turn-chip" id="turnChip">
+        <span class="dot-blue"></span><span id="chipText">蓝线：玩家 A</span>
+        <span style="opacity:0.35">|</span>
+        <span class="dot-pink"></span><span id="chipText2">粉线：玩家 B</span>
+      </div>
+
+      <svg id="board" viewBox="0 0 480 480"></svg>
+
+      <div id="status" class="info">玩家 A（蓝线）先走</div>
+
+      <div class="controls">
+        <button id="restartBtn">重新开始</button>
+      </div>
+
+      <div class="rules">
+        规则：每步连接同一行或同一列的任意两点，不能覆盖已有线段。<br>
+        若某一步后棋盘上出现完整矩形，则<span>走这一步的人输</span>。<br>
+        联机对战每回合限时 2 分钟，超时判负。
+      </div>
     </div>
 
-    <svg id="board" viewBox="0 0 480 480"></svg>
-
-    <div id="status" class="info">玩家 A（蓝线）先走</div>
-
-    <div class="controls">
-      <button id="restartBtn">重新开始</button>
-    </div>
-
-    <div class="rules">
-      规则：每步连接同一行或同一列的任意两点，不能覆盖已有线段。<br>
-      若某一步后棋盘上出现完整矩形，则<span>走这一步的人输</span>。<br>
-      联机对战每回合限时 2 分钟，超时判负。
-    </div>
+    <aside id="localHistoryPanel">
+      <h3>近 10 局记录</h3>
+      <div id="localHistoryList">
+        <div class="history-empty">暂无记录</div>
+      </div>
+      <p class="history-sub">仅同屏双人本页显示，不保存、不计入排行榜</p>
+    </aside>
   </div>
 
   <div id="leaderboardArea">
@@ -668,7 +759,6 @@
     <div id="rankTableWrap"></div>
   </div>
 
-  <!-- 第五模式：管理员数据管理 -->
   <div id="adminArea">
     <div class="admin-header">
       <h2>🛠 数据管理（同时修改四项榜单数据）</h2>
@@ -687,7 +777,7 @@
     <div id="adminTableWrap"></div>
     <div class="admin-note">
       说明：直接修改每行的「胜场」「败场」或「总场数」，右侧「胜率 / 败率」会实时重算；<br>
-      点击「保存全部修改」后会一次写入所有玩家数据，四项排行榜同时生效。
+      点击「保存全部修改」会一次写入本地并同步到 Supabase 云端表 <code>leaderboard</code>。
     </div>
   </div>
 
@@ -964,7 +1054,11 @@
   const roomInfo = document.getElementById('roomInfo');
   const timerInfo = document.getElementById('timerInfo');
 
+  const gameStage = document.getElementById('gameStage');
   const gameArea = document.getElementById('gameArea');
+  const localHistoryPanel = document.getElementById('localHistoryPanel');
+  const localHistoryList = document.getElementById('localHistoryList');
+
   const leaderboardArea = document.getElementById('leaderboardArea');
   const rankTableWrap = document.getElementById('rankTableWrap');
   const rankByWinRate = document.getElementById('rankByWinRate');
@@ -992,7 +1086,6 @@
   let ownerALo = 0, ownerAHi = 0;
   let ownerBLo = 0, ownerBHi = 0;
 
-  // mode: 'ai' | 'local2p' | 'online' | 'leaderboard' | 'admin'
   let mode = 'local2p';
   let turn = 'A';
   let aiUnlocked = false;
@@ -1002,6 +1095,9 @@
   let selected = null;
   let aiBusy = false;
   let previewLine = null;
+
+  // 同屏双人近10局记录（内存，不保存）
+  let local2pHistory = [];
 
   const myId = (crypto && crypto.randomUUID)
     ? crypto.randomUUID()
@@ -1019,7 +1115,7 @@
 
   let leaderboard = [];
   let rankSortMode = 'winRate';
-  const LB_STORAGE_KEY = 'rect_leaderboard_v3';
+  const LB_STORAGE_KEY = 'rect_leaderboard_v4';
 
   const TURN_TIMEOUT_MS = 2 * 60 * 1000;
   let turnDeadline = 0;
@@ -1081,6 +1177,22 @@
     if (mode === 'local2p') return true;
     if (mode === 'online') return onlinePhase === 'playing' && turn === mySeat;
     return false;
+  }
+
+  // ============================================================
+  // 同屏双人右侧近10局渲染
+  // ============================================================
+  function renderLocalHistory() {
+    if (!localHistoryList) return;
+    if (local2pHistory.length === 0) {
+      localHistoryList.innerHTML = `<div class="history-empty">暂无记录</div>`;
+      return;
+    }
+    localHistoryList.innerHTML = local2pHistory.map((w, idx) => {
+      const cls = w === 'A' ? 'win-a' : 'win-b';
+      const label = w === 'A' ? '玩家 A 胜' : '玩家 B 胜';
+      return `<div class="history-badge ${cls}" title="本页第 ${idx + 1} 场">${label}</div>`;
+    }).join('');
   }
 
   // ============================================================
@@ -1197,7 +1309,6 @@
       loginPassInput.style.display = 'inline-block';
     }
 
-    // admin 专属第五模式按钮
     modeAdminBtn.style.display = isAdmin() ? 'inline-block' : 'none';
     if (!isAdmin() && mode === 'admin') {
       mode = 'local2p';
@@ -1307,7 +1418,7 @@
   }
 
   // ============================================================
-  // 排行榜数据（彻底修复编辑覆盖与计算问题）
+  // 云端保存与本地缓存（修复刷新丢失）
   // ============================================================
   function normalizeLeaderboard(list) {
     const map = new Map();
@@ -1318,13 +1429,8 @@
       const wins = Math.max(0, parseInt(item.wins, 10) || 0);
       const losses = Math.max(0, parseInt(item.losses, 10) || 0);
       const total = Math.max(0, parseInt(item.total, 10) || (wins + losses));
-
-      if (!map.has(name.toLowerCase())) {
-        map.set(name.toLowerCase(), { username: name, wins, losses, total });
-      } else {
-        // 同玩家名覆盖为最新数据，不做 Math.max 防止管理员下调失效
-        map.set(name.toLowerCase(), { username: name, wins, losses, total });
-      }
+      const dirty = !!item.dirty;
+      map.set(name.toLowerCase(), { username: name, wins, losses, total, dirty });
     });
     return Array.from(map.values());
   }
@@ -1345,10 +1451,44 @@
     } catch (e) {}
   }
 
+  async function syncPlayerToCloud(player) {
+    if (!player || !player.username) {
+      return { ok: false, error: '无效玩家名' };
+    }
+    try {
+      // 不带 updated_at，避免表里没有该列导致 400
+      let { error } = await sb.from('leaderboard').upsert({
+        username: player.username,
+        wins: player.wins,
+        losses: player.losses,
+        total: player.total
+      }, { onConflict: 'username' });
+
+      if (error) {
+        // 如果表里没有 total 列，回退为只写 wins/losses
+        const retry = await sb.from('leaderboard').upsert({
+          username: player.username,
+          wins: player.wins,
+          losses: player.losses
+        }, { onConflict: 'username' });
+        if (!retry.error) {
+          return { ok: true };
+        }
+        return { ok: false, error: retry.error.message || error.message };
+      }
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e.message || String(e) };
+    }
+  }
+
+  let lastCloudError = '';
+
   async function loadLeaderboard(showAdminFeedback = false) {
     const localData = loadLocalLeaderboard();
     let cloudOk = false;
     let cloudRows = null;
+    let cloudErrMsg = '';
 
     try {
       let data = null, error = null;
@@ -1359,11 +1499,20 @@
       if (!error && Array.isArray(data)) {
         cloudOk = true;
         cloudRows = data;
+      } else if (error) {
+        cloudErrMsg = error.message || String(error);
       }
-    } catch (e) {}
+    } catch (e) {
+      cloudErrMsg = e.message || String(e);
+    }
+
+    lastCloudError = cloudErrMsg;
 
     if (cloudOk && cloudRows) {
-      const map = new Map();
+      const localMap = new Map();
+      localData.forEach(p => localMap.set(p.username.toLowerCase(), p));
+
+      const cloudMap = new Map();
       cloudRows.forEach(p => {
         if (!p || !p.username) return;
         const w = parseInt(p.wins, 10) || 0;
@@ -1371,23 +1520,50 @@
         const t = (p.total !== undefined && p.total !== null)
           ? (parseInt(p.total, 10) || 0)
           : (w + l);
-        map.set(String(p.username).toLowerCase(), {
+        cloudMap.set(String(p.username).toLowerCase(), {
           username: String(p.username),
           wins: w,
           losses: l,
-          total: t
+          total: t,
+          dirty: false
         });
       });
-      // 把仅存在于本地的玩家也保留，防止未同步丢失
-      localData.forEach(p => {
-        const key = p.username.toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, p);
+
+      const merged = [];
+      const keys = new Set([...localMap.keys(), ...cloudMap.keys()]);
+
+      for (const key of keys) {
+        const loc = localMap.get(key);
+        const cl = cloudMap.get(key);
+
+        if (loc && loc.dirty) {
+          // 本地有未同步的修改：保留本地并尝试重新上传
+          merged.push({ ...loc });
+          const res = await syncPlayerToCloud(loc);
+          if (res.ok) {
+            loc.dirty = false;
+            saveLocalLeaderboard();
+          }
+        } else if (cl && loc) {
+          // 两边都有且本地干净：用云端为准（修复本地旧0覆盖云端，且避免本地0覆盖云端）
+          merged.push({ ...cl });
+        } else if (cl) {
+          merged.push({ ...cl });
+        } else if (loc) {
+          // 仅本地有：尝试上传
+          merged.push({ ...loc });
+          const res = await syncPlayerToCloud(loc);
+          if (res.ok) {
+            loc.dirty = false;
+            saveLocalLeaderboard();
+          }
         }
-      });
-      leaderboard = Array.from(map.values());
+      }
+
+      leaderboard = normalizeLeaderboard(merged);
       saveLocalLeaderboard();
     } else {
+      // 云端不可用时使用本地缓存
       leaderboard = localData;
     }
 
@@ -1395,12 +1571,11 @@
     if (mode === 'admin') renderAdminTable();
 
     if (showAdminFeedback) {
-      showAdminMsg(
-        cloudOk
-          ? '✅ 已从云端刷新排行榜数据，共 ' + leaderboard.length + ' 名玩家'
-          : '⚠️ 云端不可用，已显示本地保存的数据',
-        cloudOk
-      );
+      if (cloudOk) {
+        showAdminMsg('✅ 已从云端刷新排行榜数据，共 ' + leaderboard.length + ' 名玩家', true);
+      } else {
+        showAdminMsg('❌ 云端读取失败：' + (cloudErrMsg || '请检查 Supabase leaderboard 表与 RLS 策略') + '\n已显示本地缓存。', false);
+      }
     }
   }
 
@@ -1409,48 +1584,43 @@
     const key = username.toLowerCase();
     let p = leaderboard.find(x => x.username.toLowerCase() === key);
     if (!p) {
-      p = { username, wins: 0, losses: 0, total: 0 };
+      p = { username, wins: 0, losses: 0, total: 0, dirty: true };
       leaderboard.push(p);
       saveLocalLeaderboard();
+      syncPlayerToCloud(p).then(res => {
+        if (res.ok) {
+          p.dirty = false;
+          saveLocalLeaderboard();
+        }
+      });
     }
     renderLeaderboard();
     if (mode === 'admin') renderAdminTable();
   }
 
-  async function savePlayerStatsToSupabase(player) {
-    try {
-      const { error } = await sb.from('leaderboard').upsert({
-        username: player.username,
-        wins: player.wins,
-        losses: player.losses,
-        total: player.total,
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'username' });
-
-      if (error) {
-        await sb.from('leaderboard').upsert({
-          username: player.username,
-          wins: player.wins,
-          losses: player.losses,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'username' });
-      }
-    } catch (e) {}
-  }
-
   async function recordResultForCurrentUser(isWin) {
-    if (!currentUser) return;
+    if (!currentUser) return { ok: false, error: '未登录' };
     ensurePlayerInLeaderboard(currentUser);
     const p = leaderboard.find(x => x.username.toLowerCase() === currentUser.toLowerCase());
-    if (!p) return;
+    if (!p) return { ok: false, error: '找不到玩家记录' };
 
     if (isWin) p.wins += 1;
     else p.losses += 1;
     p.total = p.wins + p.losses;
+    p.dirty = true;
 
     saveLocalLeaderboard();
     renderLeaderboard();
-    await savePlayerStatsToSupabase(p);
+    if (mode === 'admin') renderAdminTable();
+
+    const res = await syncPlayerToCloud(p);
+    if (res.ok) {
+      p.dirty = false;
+      saveLocalLeaderboard();
+    } else {
+      lastCloudError = res.error;
+    }
+    return res;
   }
 
   async function handleGameOverRecord(loserActor) {
@@ -1464,6 +1634,11 @@
     }
 
     if (mode === 'local2p') {
+      const winner = loserActor === 'A' ? 'B' : 'A';
+      local2pHistory.push(winner);
+      if (local2pHistory.length > 10) local2pHistory.shift();
+      renderLocalHistory();
+
       if (loserActor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
       else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
       return;
@@ -1471,13 +1646,16 @@
 
     if (mode === 'online') {
       const selfLost = (loserActor === mySeat);
+      let res = null;
       if (currentUser) {
-        await recordResultForCurrentUser(!selfLost);
+        res = await recordResultForCurrentUser(!selfLost);
       }
-      setStatus(
-        selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！',
-        selfLost ? 'lose' : 'win'
-      );
+      const baseMsg = selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！';
+      if (currentUser && res && !res.ok) {
+        setStatus(baseMsg + '（云端同步失败，已暂存本地）', selfLost ? 'lose' : 'win');
+      } else {
+        setStatus(baseMsg, selfLost ? 'lose' : 'win');
+      }
     }
   }
 
@@ -1558,7 +1736,7 @@
   }
 
   // ============================================================
-  // 第五模式：管理员数据管理表格（一次修改所有数据）
+  // 管理员数据管理表格
   // ============================================================
   function renderAdminTable() {
     if (!isAdmin()) return;
@@ -1568,7 +1746,6 @@
       return;
     }
 
-    // 按玩家名排序保持稳定
     const rows = [...leaderboard].sort((a, b) => a.username.localeCompare(b.username));
 
     let html = `
@@ -1618,7 +1795,6 @@
     html += `</tbody></table>`;
     adminTableWrap.innerHTML = html;
 
-    // 绑定输入实时联动
     adminTableWrap.querySelectorAll('tr').forEach(tr => {
       const winsInput = tr.querySelector('input[data-field="wins"]');
       const lossesInput = tr.querySelector('input[data-field="losses"]');
@@ -1647,7 +1823,6 @@
       totalInput.addEventListener('input', () => recalcLive(true));
     });
 
-    // 删除按钮
     adminTableWrap.querySelectorAll('[data-del]').forEach(btn => {
       btn.addEventListener('click', () => {
         const name = btn.dataset.del;
@@ -1656,7 +1831,7 @@
         saveLocalLeaderboard();
         renderLeaderboard();
         renderAdminTable();
-        showAdminMsg('已删除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
+        showAdminMsg('已从本地列表移除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
       });
     });
   }
@@ -1686,7 +1861,7 @@
       const key = username.toLowerCase();
       if (seen.has(key)) return;
       seen.add(key);
-      result.push({ username, wins, losses, total });
+      result.push({ username, wins, losses, total, dirty: true });
     });
 
     return result;
@@ -1705,43 +1880,34 @@
     leaderboard = normalizeLeaderboard(newData);
     saveLocalLeaderboard();
 
-    // 同步写入云端
     let cloudSaved = 0;
-    let cloudFailed = 0;
-    for (const p of leaderboard) {
-      try {
-        const { error } = await sb.from('leaderboard').upsert({
-          username: p.username,
-          wins: p.wins,
-          losses: p.losses,
-          total: p.total,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'username' });
+    const errors = [];
 
-        if (error) {
-          const retry = await sb.from('leaderboard').upsert({
-            username: p.username,
-            wins: p.wins,
-            losses: p.losses,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'username' });
-          if (retry.error) cloudFailed++;
-          else cloudSaved++;
-        } else {
-          cloudSaved++;
-        }
-      } catch (e) {
-        cloudFailed++;
+    for (const p of leaderboard) {
+      const res = await syncPlayerToCloud(p);
+      if (res.ok) {
+        cloudSaved++;
+        p.dirty = false;
+      } else {
+        p.dirty = true;
+        if (res.error) errors.push(p.username + ': ' + res.error);
       }
     }
 
+    saveLocalLeaderboard();
     renderLeaderboard();
     renderAdminTable();
 
-    if (cloudFailed === 0) {
-      showAdminMsg('✅ 保存成功！已更新 ' + leaderboard.length + ' 名玩家（云端已同步），四项排行榜已生效', true);
+    if (errors.length === 0) {
+      showAdminMsg('✅ 保存成功！已更新 ' + leaderboard.length + ' 名玩家（本地与云端均已同步）', true);
     } else {
-      showAdminMsg('✅ 本地保存成功（' + leaderboard.length + ' 名玩家），但云端有 ' + cloudFailed + ' 条未同步（请检查 Supabase 权限/表结构）', true);
+      const firstErr = errors[0];
+      showAdminMsg(
+        '⚠️ 本地已保存，但云端有 ' + errors.length + ' 条失败。\n' +
+        '具体报错：' + firstErr + '\n' +
+        '请确认已在 Supabase 运行建表与 RLS 策略 SQL。',
+        false
+      );
     }
   }
 
@@ -2027,9 +2193,11 @@
     onlinePanel.style.display = mode === 'online' ? 'flex' : 'none';
     leaveRoomBtn.style.display = (mode === 'online' && channel) ? 'inline-block' : 'none';
 
-    gameArea.style.display = (mode === 'leaderboard' || mode === 'admin') ? 'none' : 'flex';
+    gameStage.style.display = (mode === 'leaderboard' || mode === 'admin') ? 'none' : 'flex';
     leaderboardArea.style.display = mode === 'leaderboard' ? 'block' : 'none';
     adminArea.style.display = mode === 'admin' ? 'block' : 'none';
+
+    localHistoryPanel.style.display = mode === 'local2p' ? 'block' : 'none';
 
     if (mode === 'leaderboard' || mode === 'admin' || mode !== 'online') {
       clearTurnTimer();
@@ -2482,6 +2650,7 @@
     mode = 'local2p';
     updateModeUI();
     resetLocal2PGame();
+    renderLocalHistory();
   });
 
   modeOnlineBtn.addEventListener('click', async () => {
@@ -2517,6 +2686,7 @@
     mode = 'admin';
     updateModeUI();
     clearAdminMsg();
+    await loadLeaderboard(false);
     renderAdminTable();
   });
 
@@ -2536,8 +2706,9 @@
       p.wins = wins;
       p.losses = losses;
       p.total = wins + losses;
+      p.dirty = true;
     } else {
-      leaderboard.push({ username: name, wins, losses, total: wins + losses });
+      leaderboard.push({ username: name, wins, losses, total: wins + losses, dirty: true });
     }
 
     leaderboard = normalizeLeaderboard(leaderboard);
@@ -2694,6 +2865,9 @@
         roomInfo.textContent = '房间号：' + roomParam.toUpperCase();
       }
     } catch (e) {}
+
+    local2pHistory = [];
+    renderLocalHistory();
 
     updateModeUI();
     resetLocal2PGame();
