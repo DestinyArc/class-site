@@ -64,7 +64,8 @@
     border-color: #4fc3f7;
     box-shadow: 0 0 10px rgba(79,195,247,0.28);
   }
-  .auth-bar button, .mode-bar button, .online-panel button, #restartBtn, .rank-tabs button {
+  .auth-bar button, .mode-bar button, .online-panel button, #restartBtn, .rank-tabs button,
+  .admin-edit-grid button, .row-edit-btn {
     background: rgba(79, 195, 247, 0.12);
     color: #4fc3f7;
     border: 1px solid rgba(79, 195, 247, 0.4);
@@ -75,11 +76,13 @@
     letter-spacing: 1px;
     transition: all 0.2s;
   }
-  .auth-bar button:hover, .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover, .rank-tabs button:hover {
+  .auth-bar button:hover, .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover,
+  .rank-tabs button:hover, .admin-edit-grid button:hover, .row-edit-btn:hover {
     background: rgba(79, 195, 247, 0.25);
     box-shadow: 0 0 14px rgba(79,195,247,0.3);
   }
-  .auth-bar button:active, .mode-bar button:active, .online-panel button:active, #restartBtn:active, .rank-tabs button:active {
+  .auth-bar button:active, .mode-bar button:active, .online-panel button:active, #restartBtn:active,
+  .rank-tabs button:active, .admin-edit-grid button:active, .row-edit-btn:active {
     transform: scale(0.97);
   }
   .auth-user {
@@ -102,7 +105,6 @@
     max-width: 640px;
     line-height: 1.6;
   }
-  .auth-hint strong { color: #9ca3af; font-weight: 600; }
 
   .mode-bar {
     display: flex;
@@ -240,7 +242,7 @@
     justify-content: center;
   }
   .rules {
-    max-width: 580px;
+    max-width: 560px;
     font-size: 12px;
     color: #6b7280;
     text-align: center;
@@ -258,13 +260,16 @@
     border: 1px solid rgba(255,255,255,0.06);
     padding: 4px 10px;
     border-radius: 999px;
+    max-width: 92vw;
+    flex-wrap: wrap;
+    justify-content: center;
   }
   .dot-blue { width: 8px; height: 8px; border-radius: 50%; background: #4fc3f7; display:inline-block; }
   .dot-pink { width: 8px; height: 8px; border-radius: 50%; background: #ff80ab; display:inline-block; }
 
   #leaderboardArea {
     display: none;
-    width: min(94vw, 520px);
+    width: min(94vw, 540px);
     background: rgba(15, 22, 41, 0.82);
     border: 1px solid rgba(79, 195, 247, 0.22);
     border-radius: 16px;
@@ -301,7 +306,7 @@
     font-size: 14px;
   }
   table.rank-table th, table.rank-table td {
-    padding: 10px 8px;
+    padding: 10px 6px;
     text-align: center;
     border-bottom: 1px solid rgba(255,255,255,0.06);
   }
@@ -321,18 +326,74 @@
     color: #4fc3f7;
     font-weight: 700;
   }
-  .rank-note {
-    margin-top: 10px;
-    font-size: 11px;
-    color: #6b7280;
-    text-align: center;
-    line-height: 1.6;
+  .row-edit-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    border-color: rgba(255, 215, 0, 0.45);
+    color: #ffd700;
+    background: rgba(255, 215, 0, 0.1);
   }
-  .rank-note code {
-    color: #7aa7c7;
-    background: rgba(79,195,247,0.08);
-    padding: 1px 4px;
-    border-radius: 4px;
+  .row-edit-btn:hover {
+    background: rgba(255, 215, 0, 0.22);
+    box-shadow: 0 0 12px rgba(255,215,0,0.3);
+  }
+
+  #adminRankTools {
+    display: none;
+    margin-bottom: 12px;
+    padding: 10px;
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 12px;
+    background: rgba(255, 215, 0, 0.06);
+  }
+  .admin-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .admin-title {
+    font-size: 13px;
+    color: #ffd700;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  #adminEditPanel {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 215, 0, 0.18);
+  }
+  .admin-edit-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .admin-edit-grid input {
+    background: rgba(9, 13, 26, 0.9);
+    border: 1px solid rgba(255, 215, 0, 0.32);
+    border-radius: 8px;
+    color: #e8e8e8;
+    padding: 6px 8px;
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+  }
+  .admin-edit-grid input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 8px rgba(255, 215, 0, 0.25);
+  }
+  .admin-edit-tip {
+    font-size: 11px;
+    color: #8a8aa8;
+    margin-top: 6px;
+  }
+  @media (max-width: 520px) {
+    .admin-edit-grid {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   .egg-overlay {
@@ -457,10 +518,7 @@
     <button id="signupBtn">注册新账号</button>
     <button id="logoutBtn" style="display:none;">退出</button>
   </div>
-  <div class="auth-hint">
-    <strong>首次使用：</strong>输入用户名和密码，点击「注册新账号」，成功后会自动登录。<br>
-    用户名会自动映射为内部账号，不需要真实邮箱；密码由 Supabase Auth 服务端保存，不在仓库或前端代码中明文出现。
-  </div>
+  <div class="auth-hint">首次使用请输入用户名和密码，点击「注册新账号」，成功后自动登录。</div>
 
   <div class="mode-bar">
     <button id="modeAiBtn" style="display:none;">单机 vs AI</button>
@@ -475,7 +533,7 @@
       <button id="joinRoomBtn">进入房间</button>
       <button id="leaveRoomBtn" style="display:none;">离开房间</button>
     </div>
-    <div id="roomHint" class="room-info">同一房间号的前两人自动配对：先进入者是先手（蓝线），后进入者是后手（粉线）。</div>
+    <div id="roomHint" class="room-info">输入相同房间号的两名玩家自动配对。</div>
   </div>
 
   <div id="roomInfo" class="room-info"></div>
@@ -490,17 +548,16 @@
 
     <svg id="board" viewBox="0 0 480 480"></svg>
 
-    <div id="status" class="info">同屏双人：玩家 A（蓝线，先手）先走</div>
+    <div id="status" class="info">玩家 A（蓝线）先走</div>
 
     <div class="controls">
       <button id="restartBtn">重新开始</button>
     </div>
 
     <div class="rules">
-      规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
-      若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
-      <span>仅联机对战</span>每回合限时 2 分钟，超时自动流局且当前执棋者判负；同屏双人无时限。<br>
-      <span>只有联机对战</span>计入排行榜；单机 vs AI 和同屏双人不计入。
+      规则：每步连接同一行或同一列的任意两点，不能覆盖已有线段。<br>
+      若某一步后棋盘上出现完整矩形，则<span>走这一步的人输</span>。<br>
+      联机对战每回合限时 2 分钟，超时判负。
     </div>
   </div>
 
@@ -514,11 +571,26 @@
         <button id="rankByLosses">败场排行</button>
       </div>
     </div>
-    <div id="rankTableWrap"></div>
-    <div class="rank-note">
-      仅记录联机对战结果；数据优先同步到 Supabase 的 <code>leaderboard</code> 表，未建表时自动保存在本地浏览器。<br>
-      如需云端共享，请在 Supabase SQL Editor 创建 <code>leaderboard(username, wins, losses, total)</code> 表。
+
+    <div id="adminRankTools">
+      <div class="admin-top-row">
+        <span class="admin-title">管理员编辑模式</span>
+        <button id="adminToggleEditBtn" type="button">展开编辑</button>
+      </div>
+      <div id="adminEditPanel">
+        <div class="admin-edit-grid">
+          <input id="adminEditUser" list="adminUserList" placeholder="玩家名">
+          <datalist id="adminUserList"></datalist>
+          <input id="adminEditWins" type="number" min="0" placeholder="胜场">
+          <input id="adminEditLosses" type="number" min="0" placeholder="败场">
+          <input id="adminEditTotal" type="number" min="0" placeholder="总场数">
+          <button id="adminSaveBtn" type="button">保存</button>
+        </div>
+        <div class="admin-edit-tip">选择已有玩家会自动填入数据；总场数留空时按“胜场 + 败场”计算。</div>
+      </div>
     </div>
+
+    <div id="rankTableWrap"></div>
   </div>
 
   <div id="eggOverlay" class="egg-overlay">
@@ -801,6 +873,16 @@
   const rankByLossRate = document.getElementById('rankByLossRate');
   const rankByLosses = document.getElementById('rankByLosses');
 
+  const adminRankTools = document.getElementById('adminRankTools');
+  const adminToggleEditBtn = document.getElementById('adminToggleEditBtn');
+  const adminEditPanel = document.getElementById('adminEditPanel');
+  const adminEditUser = document.getElementById('adminEditUser');
+  const adminUserList = document.getElementById('adminUserList');
+  const adminEditWins = document.getElementById('adminEditWins');
+  const adminEditLosses = document.getElementById('adminEditLosses');
+  const adminEditTotal = document.getElementById('adminEditTotal');
+  const adminSaveBtn = document.getElementById('adminSaveBtn');
+
   const chipText = document.getElementById('chipText');
   const chipText2 = document.getElementById('chipText2');
 
@@ -830,6 +912,8 @@
   let mySeat = null;
   let onlinePhase = 'idle';
   let hadOpponent = false;
+  let myJoinTime = 0;
+  let onlineNames = { A: '', B: '' };
 
   let currentUser = null;
 
@@ -841,6 +925,10 @@
   let turnDeadline = 0;
   let turnTimeoutId = null;
   let turnTickId = null;
+
+  function isAdmin() {
+    return String(currentUser || '').toLowerCase() === 'admin';
+  }
 
   function usernameToEmail(username) {
     const raw = String(username || '').trim().toLowerCase();
@@ -854,6 +942,11 @@
       return raw.slice(0, -'@rectgame.xyz'.length);
     }
     return raw.split('@')[0];
+  }
+
+  function getMyDisplayName() {
+    if (currentUser) return currentUser;
+    return '玩家' + myId.slice(0, 4);
   }
 
   function pos(r, c) {
@@ -881,7 +974,7 @@
   }
 
   // ============================================================
-  // 2 分钟无操作计时器（仅联机模式）
+  // 联机 2 分钟计时器
   // ============================================================
   function formatTime(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -930,7 +1023,7 @@
       return;
     }
     const remain = turnDeadline - Date.now();
-    timerInfo.textContent = '联机本回合倒计时：' + formatTime(remain) + '（超时当前执棋者判负）';
+    timerInfo.textContent = '本回合倒计时：' + formatTime(remain);
   }
 
   function onTurnTimeout() {
@@ -962,22 +1055,11 @@
 
     if (mode === 'online') {
       const selfLost = (loserActor === mySeat);
-      if (!currentUser) {
-        setStatus(
-          selfLost
-            ? '超过 2 分钟未操作，自动流局：你判负！（未登录，不计分）'
-            : '对方超过 2 分钟未操作，自动流局：你获胜！（未登录，不计分）',
-          selfLost ? 'lose' : 'win'
-        );
-        return;
+      if (currentUser) {
+        await recordResultForCurrentUser(!selfLost);
       }
-
-      await recordResultForCurrentUser(!selfLost);
       setStatus(
-        (selfLost
-          ? '超过 2 分钟未操作，自动流局：你判负！'
-          : '对方超过 2 分钟未操作，自动流局：你获胜！') +
-        '（已记录：' + currentUser + (selfLost ? ' +1 败' : ' +1 胜') + '）',
+        selfLost ? '超时判负，你输了！' : '对方超时判负，你赢了！',
         selfLost ? 'lose' : 'win'
       );
     }
@@ -1004,6 +1086,7 @@
       loginUserInput.style.display = 'inline-block';
       loginPassInput.style.display = 'inline-block';
     }
+    refreshOnlinePresence();
     renderLeaderboard();
   }
 
@@ -1016,13 +1099,13 @@
     const rawUser = loginUserInput.value.trim();
     const p = loginPassInput.value;
     if (!rawUser || !p) {
-      alert('请输入用户名和密码；如果是首次使用，请先点击「注册新账号」。');
+      alert('请输入用户名和密码');
       return;
     }
 
     const email = usernameToEmail(rawUser);
 
-    const { data, error } = await sb.auth.signInWithPassword({
+    const { error } = await sb.auth.signInWithPassword({
       email,
       password: p
     });
@@ -1030,13 +1113,9 @@
     if (error) {
       const msg = (error.message || '').toLowerCase();
       if (msg.includes('email not confirmed')) {
-        alert(
-          '登录失败：该账号尚未完成邮箱确认。\n\n' +
-          '请在 Supabase 后台：Authentication -> Users 中手动确认该用户，' +
-          '或关闭 Authentication -> Sign In / Providers -> Email -> Confirm sign up 后重新注册。'
-        );
+        alert('该账号尚未完成邮箱确认，请在 Supabase 后台确认或关闭 Confirm sign up。');
       } else if (msg.includes('invalid login credentials')) {
-        alert('登录失败：用户名或密码错误。\n首次使用请先点击「注册新账号」。');
+        alert('用户名或密码错误。首次使用请先点「注册新账号」。');
       } else {
         alert('登录失败：' + (error.message || '未知错误'));
       }
@@ -1078,7 +1157,7 @@
     if (error) {
       const msg = (error.message || '').toLowerCase();
       if (msg.includes('already registered') || msg.includes('already been registered')) {
-        alert('该用户名已被注册，请直接点击「登录」，或换一个用户名。');
+        alert('该用户名已被注册，请直接登录或换一个用户名。');
       } else if (msg.includes('rate limit')) {
         alert('注册请求过于频繁，请稍后再试。');
       } else {
@@ -1095,12 +1174,7 @@
       updateAuthUI();
       setStatus('注册并登录成功，欢迎 ' + currentUser, 'win');
     } else {
-      alert(
-        '注册成功，但当前 Supabase 开启了邮箱确认，所以还没有自动登录。\n\n' +
-        '解决方法二选一：\n' +
-        '1. 到 Supabase 后台 Authentication -> Users 手动确认该用户，然后回页面点「登录」；\n' +
-        '2. 到 Authentication -> Sign In / Providers -> Email，关闭 Confirm sign up，再重新注册或登录。'
-      );
+      alert('注册成功，但当前开启了邮箱确认，请先在 Supabase 后台确认或关闭 Confirm sign up 后再登录。');
     }
   }
 
@@ -1111,7 +1185,7 @@
   }
 
   // ============================================================
-  // 排行榜数据（含总局数）
+  // 排行榜数据
   // ============================================================
   function normalizeLeaderboard(list) {
     const map = new Map();
@@ -1120,15 +1194,22 @@
       const name = String(item.username);
       const wins = Math.max(0, parseInt(item.wins, 10) || 0);
       const losses = Math.max(0, parseInt(item.losses, 10) || 0);
-      if (!map.has(name)) map.set(name, { username: name, wins: 0, losses: 0, total: 0 });
-      const cur = map.get(name);
-      cur.wins += wins;
-      cur.losses += losses;
+      let total;
+      if (item.total !== undefined && item.total !== null && item.total !== '') {
+        total = Math.max(0, parseInt(item.total, 10) || 0);
+      } else {
+        total = wins + losses;
+      }
+      if (!map.has(name)) {
+        map.set(name, { username: name, wins, losses, total });
+      } else {
+        const cur = map.get(name);
+        cur.wins = Math.max(cur.wins, wins);
+        cur.losses = Math.max(cur.losses, losses);
+        cur.total = Math.max(cur.total, total);
+      }
     });
-    return Array.from(map.values()).map(p => {
-      p.total = p.wins + p.losses;
-      return p;
-    });
+    return Array.from(map.values());
   }
 
   function loadLocalLeaderboard() {
@@ -1164,14 +1245,16 @@
           if (!p || !p.username) return;
           const w = parseInt(p.wins, 10) || 0;
           const l = parseInt(p.losses, 10) || 0;
-          const t = parseInt(p.total, 10) || (w + l);
+          const t = (p.total !== undefined && p.total !== null)
+            ? (parseInt(p.total, 10) || 0)
+            : (w + l);
           if (!map.has(p.username)) {
             map.set(p.username, { username: p.username, wins: w, losses: l, total: t });
           } else {
             const cur = map.get(p.username);
             cur.wins = Math.max(cur.wins, w);
             cur.losses = Math.max(cur.losses, l);
-            cur.total = Math.max(cur.wins + cur.losses, t);
+            cur.total = Math.max(cur.total, t);
           }
         });
         leaderboard = normalizeLeaderboard(Array.from(map.values()));
@@ -1189,14 +1272,11 @@
       p = { username, wins: 0, losses: 0, total: 0 };
       leaderboard.push(p);
       saveLocalLeaderboard();
-    } else {
-      p.total = p.wins + p.losses;
     }
     renderLeaderboard();
   }
 
   async function savePlayerStatsToSupabase(player) {
-    player.total = player.wins + player.losses;
     try {
       const { error } = await sb.from('leaderboard').upsert({
         username: player.username,
@@ -1236,43 +1316,31 @@
     if (resultRecorded) return;
     resultRecorded = true;
 
-    // 单机 AI：不计分
     if (mode === 'ai') {
       if (loserActor === 'player') {
-        setStatus('你围成了矩形，你输了！（单机 AI 不计入排行榜）', 'lose');
+        setStatus('你围成了矩形，你输了！', 'lose');
       } else {
-        setStatus('电脑围成了矩形，你赢了！（单机 AI 不计入排行榜）', 'win');
+        setStatus('电脑围成了矩形，你赢了！', 'win');
       }
       return;
     }
 
-    // 同屏双人：不计分（单账号无法区分双方）
     if (mode === 'local2p') {
       if (loserActor === 'A') {
-        setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！（同屏双人不计入排行榜）', 'win');
+        setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
       } else {
-        setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！（同屏双人不计入排行榜）', 'win');
+        setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
       }
       return;
     }
 
-    // 联机对战：按各自账号与座位记分
     if (mode === 'online') {
       const selfLost = (loserActor === mySeat);
-      if (!currentUser) {
-        setStatus(
-          selfLost
-            ? '你围成了矩形，你输了！（未登录，不计分）'
-            : '对方围成了矩形，你赢了！（未登录，不计分）',
-          selfLost ? 'lose' : 'win'
-        );
-        return;
+      if (currentUser) {
+        await recordResultForCurrentUser(!selfLost);
       }
-
-      await recordResultForCurrentUser(!selfLost);
       setStatus(
-        (selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！') +
-        '（已记录：' + currentUser + (selfLost ? ' +1 败' : ' +1 胜') + '）',
+        selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！',
         selfLost ? 'lose' : 'win'
       );
     }
@@ -1281,10 +1349,15 @@
   function renderLeaderboard() {
     if (!leaderboardArea) return;
 
+    adminRankTools.style.display = isAdmin() ? 'block' : 'none';
+    if (!isAdmin()) {
+      adminEditPanel.style.display = 'none';
+    }
+
     const list = leaderboard.map(p => {
       const wins = p.wins;
       const losses = p.losses;
-      const total = wins + losses;
+      const total = p.total;
       const winRate = total > 0 ? wins / total : 0;
       const lossRate = total > 0 ? losses / total : 0;
       return { username: p.username, wins, losses, total, winRate, lossRate };
@@ -1321,6 +1394,12 @@
       list.sort((a, b) => b.losses - a.losses || b.lossRate - a.lossRate || b.total - a.total || a.username.localeCompare(b.username));
     }
 
+    // 更新管理员玩家下拉
+    adminUserList.innerHTML = leaderboard
+      .map(p => `<option value="${escapeHtml(p.username)}"></option>`)
+      .join('');
+
+    const showEditCol = isAdmin();
     let html = `
       <table class="rank-table">
         <thead>
@@ -1329,13 +1408,14 @@
             <th>玩家</th>
             <th>总场数</th>
             <th>${metricTitle}</th>
+            ${showEditCol ? '<th>操作</th>' : ''}
           </tr>
         </thead>
         <tbody>
     `;
 
     if (list.length === 0) {
-      html += `<tr><td colspan="4" style="color:#6b7280;padding:18px;">暂无数据</td></tr>`;
+      html += `<tr><td colspan="${showEditCol ? 5 : 4}" style="color:#6b7280;padding:18px;">暂无数据</td></tr>`;
     } else {
       list.forEach((p, idx) => {
         const isMe = currentUser && p.username === currentUser;
@@ -1345,6 +1425,7 @@
             <td class="player-name">${escapeHtml(p.username)}${isMe ? '（我）' : ''}</td>
             <td>${p.total}</td>
             <td class="metric-val">${metricValue(p)}</td>
+            ${showEditCol ? `<td><button class="row-edit-btn" data-user="${escapeHtml(p.username)}">编辑</button></td>` : ''}
           </tr>
         `;
       });
@@ -1352,6 +1433,22 @@
 
     html += `</tbody></table>`;
     rankTableWrap.innerHTML = html;
+
+    // 绑定管理员行内编辑按钮
+    rankTableWrap.querySelectorAll('.row-edit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.user;
+        const p = leaderboard.find(x => x.username === name);
+        if (!p) return;
+        adminEditPanel.style.display = 'block';
+        adminToggleEditBtn.textContent = '收起编辑';
+        adminEditUser.value = p.username;
+        adminEditWins.value = p.wins;
+        adminEditLosses.value = p.losses;
+        adminEditTotal.value = p.total;
+        adminEditUser.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   }
 
   function escapeHtml(s) {
@@ -1364,21 +1461,80 @@
     }[m]));
   }
 
+  // 管理员编辑表单联动
+  adminToggleEditBtn.addEventListener('click', () => {
+    const open = adminEditPanel.style.display === 'block';
+    adminEditPanel.style.display = open ? 'none' : 'block';
+    adminToggleEditBtn.textContent = open ? '展开编辑' : '收起编辑';
+  });
+
+  adminEditUser.addEventListener('input', () => {
+    const name = adminEditUser.value.trim().toLowerCase();
+    const p = leaderboard.find(x => x.username.toLowerCase() === name);
+    if (p) {
+      adminEditWins.value = p.wins;
+      adminEditLosses.value = p.losses;
+      adminEditTotal.value = p.total;
+    }
+  });
+
+  adminSaveBtn.addEventListener('click', async () => {
+    if (!isAdmin()) return;
+    const username = adminEditUser.value.trim();
+    if (!username) {
+      alert('请输入玩家名');
+      return;
+    }
+    if (!validateUsername(username)) {
+      alert('玩家名需为 2~16 位中文、字母、数字或下划线');
+      return;
+    }
+
+    const wins = Math.max(0, parseInt(adminEditWins.value, 10) || 0);
+    const losses = Math.max(0, parseInt(adminEditLosses.value, 10) || 0);
+    let total;
+    if (adminEditTotal.value === '' || adminEditTotal.value === null) {
+      total = wins + losses;
+    } else {
+      total = Math.max(0, parseInt(adminEditTotal.value, 10) || 0);
+    }
+
+    const lower = username.toLowerCase();
+    let p = leaderboard.find(x => x.username.toLowerCase() === lower);
+    if (!p) {
+      p = { username, wins, losses, total };
+      leaderboard.push(p);
+    } else {
+      p.username = username;
+      p.wins = wins;
+      p.losses = losses;
+      p.total = total;
+    }
+
+    leaderboard = normalizeLeaderboard(leaderboard);
+    saveLocalLeaderboard();
+    renderLeaderboard();
+    await savePlayerStatsToSupabase(p);
+    setStatus('已保存玩家数据：' + username, 'win');
+  });
+
+  // ============================================================
+  // 棋盘上方玩家名显示
+  // ============================================================
   function updateChip() {
     if (mode === 'ai') {
       chipText.textContent = '蓝线：你';
       chipText2.textContent = '粉线：电脑';
     } else if (mode === 'local2p') {
-      chipText.textContent = '蓝线：玩家 A（先手）';
-      chipText2.textContent = '粉线：玩家 B（后手）';
+      chipText.textContent = '蓝线：玩家 A';
+      chipText2.textContent = '粉线：玩家 B';
     } else if (mode === 'online') {
-      if (!mySeat) {
-        chipText.textContent = '蓝线：先手';
-        chipText2.textContent = '粉线：后手';
-      } else {
-        chipText.textContent = mySeat === 'A' ? '蓝线：你（先手）' : '蓝线：对方（先手）';
-        chipText2.textContent = mySeat === 'B' ? '粉线：你（后手）' : '粉线：对方（后手）';
-      }
+      const nameA = onlineNames.A || '蓝线玩家';
+      const nameB = onlineNames.B || (onlinePhase === 'waiting' ? '等待加入...' : '粉线玩家');
+      const isMeA = mySeat === 'A';
+      const isMeB = mySeat === 'B';
+      chipText.textContent = `蓝线：${nameA}${isMeA ? '（你）' : ''}`;
+      chipText2.textContent = `粉线：${nameB}${isMeB ? '（你）' : ''}`;
     }
   }
 
@@ -1495,7 +1651,7 @@
     turn = 'player';
     gameOver = false;
     aiBusy = false;
-    setStatus('点击两个同一行或同一列的圆点连线（单机 AI 不计入排行榜）', 'info');
+    setStatus('点击两个同一行或同一列的圆点连线', 'info');
     render();
   }
 
@@ -1504,7 +1660,7 @@
     turn = 'A';
     gameOver = false;
     aiBusy = false;
-    setStatus('同屏双人：玩家 A（蓝线，先手）先走（无时限，不计入排行榜）', 'info');
+    setStatus('玩家 A（蓝线）先走', 'info');
     render();
   }
 
@@ -1582,7 +1738,7 @@
       turn = actor === 'A' ? 'B' : 'A';
       render();
       setStatus(
-        turn === 'A' ? '轮到玩家 A（蓝线，先手）走' : '轮到玩家 B（粉线，后手）走',
+        turn === 'A' ? '轮到玩家 A（蓝线）走' : '轮到玩家 B（粉线）走',
         'info'
       );
     } else {
@@ -1591,7 +1747,7 @@
       startTurnTimer();
 
       if (actor === mySeat) {
-        setStatus('已落子，等待对方走棋...', 'info');
+        setStatus('等待对方走棋...', 'info');
       } else {
         setStatus('轮到你走', 'info');
       }
@@ -1645,10 +1801,10 @@
       roomInfo.textContent = roomCode ? ('当前房间：' + roomCode) : '';
       return;
     }
-    const seatText = mySeat
-      ? ('你是 ' + (mySeat === 'A' ? '先手（蓝线）' : '后手（粉线）'))
+    const colorText = mySeat
+      ? ('你是' + (mySeat === 'A' ? '蓝线' : '粉线'))
       : '';
-    roomInfo.textContent = '房间 ' + roomCode + (seatText ? ' · ' + seatText : '');
+    roomInfo.textContent = '房间 ' + roomCode + (colorText ? ' · ' + colorText : '');
   }
 
   function cleanupChannel() {
@@ -1660,6 +1816,18 @@
     channel = null;
   }
 
+  function refreshOnlinePresence() {
+    if (mode === 'online' && channel && (onlinePhase === 'waiting' || onlinePhase === 'playing')) {
+      try {
+        channel.track({
+          id: myId,
+          joinedAt: myJoinTime || Date.now(),
+          name: getMyDisplayName()
+        });
+      } catch (e) {}
+    }
+  }
+
   async function leaveOnline() {
     cleanupChannel();
     mySeat = null;
@@ -1668,6 +1836,7 @@
     roomCode = '';
     gameOver = false;
     aiBusy = false;
+    onlineNames = { A: '', B: '' };
     resetBoardOnly();
 
     updateModeUI();
@@ -1694,14 +1863,14 @@
 
       updateModeUI();
       resetAiGame();
-      setStatus('✨ 彩蛋已触发：单机 vs AI 模式已临时解锁（刷新后消失，不计入排行榜）', 'win');
+      setStatus('✨ 彩蛋已触发：「单机 vs AI」临时解锁', 'win');
       showEasterEgg();
       return;
     }
 
     const code = raw.toUpperCase().slice(0, 8);
     if (!code || code.length < 2) {
-      setStatus('请先输入 2～8 位房间号，例如 8888 或 ABCD', 'warn');
+      setStatus('请输入 2～8 位房间号', 'warn');
       return;
     }
 
@@ -1714,6 +1883,8 @@
     hadOpponent = false;
     gameOver = false;
     aiBusy = false;
+    myJoinTime = Date.now();
+    onlineNames = { A: '', B: '' };
     resetBoardOnly();
     turn = 'A';
 
@@ -1771,7 +1942,7 @@
         onlinePhase = 'full';
         gameOver = true;
         clearTurnTimer();
-        setStatus('房间 ' + roomCode + ' 人数已满（仅支持 2 人），请更换房间号', 'warn');
+        setStatus('房间已满', 'warn');
         render();
         return;
       }
@@ -1784,17 +1955,23 @@
         updateRoomInfo();
       }
 
+      // 更新玩家名
+      if (top2[0]) {
+        onlineNames.A = top2[0].name || '蓝线玩家';
+      }
+      if (top2[1]) {
+        onlineNames.B = top2[1].name || '粉线玩家';
+      } else {
+        onlineNames.B = '';
+      }
+
       if (top2.length < 2) {
         onlinePhase = 'waiting';
         clearTurnTimer();
         if (hadOpponent) {
-          setStatus('对方已离开房间，正在等待新对手加入...', 'warn');
+          setStatus('对方已离开，等待新对手加入...', 'warn');
         } else {
-          setStatus(
-            '房间 ' + roomCode + ' 已创建，等待对手输入相同房间号加入（你是' +
-            (mySeat === 'A' ? '先手·蓝线' : '后手·粉线') + '）',
-            'info'
-          );
+          setStatus('房间 ' + roomCode + ' 等待对手加入', 'info');
         }
         hadOpponent = false;
         render();
@@ -1813,13 +1990,13 @@
         if (mySeat === 'A') {
           setStatus(
             (stateLo === 0 && stateHi === 0 && !gameOver)
-              ? '双方已就位，你是先手（蓝线），请走棋（限时 2 分钟）'
-              : '对手已重新连入，已同步当前棋盘',
+              ? '双方已就位，轮到你走'
+              : '对手已重新连入，已同步棋盘',
             'info'
           );
         } else {
           setStatus(
-            turn === 'B' ? '双方已就位，轮到你走棋（粉线）' : '双方已就位，你是后手（粉线），等待先手走棋...',
+            turn === 'B' ? '双方已就位，轮到你走' : '双方已就位，等待对方走棋...',
             'info'
           );
         }
@@ -1868,7 +2045,7 @@
 
       if (gameOver) {
         clearTurnTimer();
-        setStatus('上一局已结束，可点击「重新开始」开新局', 'info');
+        setStatus('本局已结束，可点击重新开始', 'info');
       } else {
         startTurnTimer();
         setStatus(turn === mySeat ? '轮到你走' : '等待对方走棋...', 'info');
@@ -1913,7 +2090,7 @@
       turn = mySeat;
       render();
       startTurnTimer();
-      setStatus('对方已走棋，轮到你走', 'info');
+      setStatus('轮到你走', 'info');
     });
 
     channel.on('broadcast', { event: 'timeout' }, ({ payload }) => {
@@ -1939,23 +2116,18 @@
       onlinePhase = 'playing';
       render();
       startTurnTimer();
-
-      setStatus(
-        mySeat === 'A'
-          ? '对方重新开始了游戏，轮到你（先手·蓝线）走'
-          : '对方重新开始了游戏，等待先手走棋...',
-        'info'
-      );
+      setStatus(mySeat === 'A' ? '已重新开始，轮到你走' : '已重新开始，等待对方走棋...', 'info');
     });
 
     await channel.subscribe(async (status) => {
       if (status === 'SUBSCRIBED') {
         await channel.track({
           id: myId,
-          joinedAt: Date.now()
+          joinedAt: myJoinTime,
+          name: getMyDisplayName()
         });
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        setStatus('联机连接失败，请检查网络后重试', 'warn');
+        setStatus('联机连接失败，请重试', 'warn');
       }
     });
 
@@ -1975,7 +2147,7 @@
     if (!selected) {
       selected = { r, c };
       render();
-      setStatus('再点击同一行或同一列的另一个点完成连线', 'info');
+      setStatus('再点击同一行或同一列的另一个点', 'info');
       return;
     }
 
@@ -1983,7 +2155,7 @@
       selected = null;
       previewLine = null;
       render();
-      setStatus('已取消选择，请重新点击一个点', 'info');
+      setStatus('已取消选择', 'info');
       return;
     }
 
@@ -1994,7 +2166,7 @@
 
     const mv = findMove(selected.r, selected.c, r, c);
     if (!mv || !isLegal(mv, stateLo, stateHi)) {
-      setStatus('这条线段已被占用，请重新选择', 'warn');
+      setStatus('这条线段已被占用', 'warn');
       return;
     }
 
@@ -2082,11 +2254,12 @@
     hadOpponent = false;
     gameOver = true;
     aiBusy = false;
+    onlineNames = { A: '', B: '' };
     resetBoardOnly();
     updateModeUI();
     updateRoomInfo();
     render();
-    setStatus('输入房间号后点击「进入房间」；同一房间号的前两人自动配对', 'info');
+    setStatus('输入房间号后点击「进入房间」', 'info');
   });
 
   modeRankBtn.addEventListener('click', async () => {
@@ -2105,7 +2278,7 @@
 
   leaveRoomBtn.addEventListener('click', async () => {
     await leaveOnline();
-    setStatus('已离开房间，可输入新房间号重新进入，或切换到其他模式', 'info');
+    setStatus('已离开房间', 'info');
     render();
   });
 
@@ -2142,12 +2315,7 @@
     render();
     startTurnTimer();
 
-    setStatus(
-      mySeat === 'A'
-        ? '已重新开始，轮到你（先手·蓝线）走'
-        : '已重新开始，等待先手走棋...',
-      'info'
-    );
+    setStatus(mySeat === 'A' ? '已重新开始，轮到你走' : '已重新开始，等待对方走棋...', 'info');
 
     channel.send({
       type: 'broadcast',
@@ -2235,7 +2403,7 @@
       const roomParam = params.get('room');
       if (roomParam) {
         roomInput.value = roomParam.toUpperCase();
-        roomInfo.textContent = '链接包含房间号：' + roomParam.toUpperCase() + '，切到「联机对战」后点击进入房间';
+        roomInfo.textContent = '房间号：' + roomParam.toUpperCase();
       }
     } catch (e) {}
 
