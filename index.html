@@ -38,27 +38,45 @@
     border-radius: 16px;
     box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(79,195,247,0.15);
     user-select: none;
+    width: min(92vw, 480px);
+    height: min(92vw, 480px);
   }
   .dot {
     fill: #4a5568;
     cursor: pointer;
-    transition: fill 0.12s;
+    transition: fill 0.12s, r 0.12s;
   }
   .dot:hover { fill: #ffd700; }
-  .dot.selected { fill: #ffd700; filter: drop-shadow(0 0 6px #ffd700); }
+  .dot.selected {
+    fill: #ffd700;
+    filter: drop-shadow(0 0 6px #ffd700);
+  }
+  .dot.disabled { cursor: default; }
   .line {
     stroke: #4fc3f7;
     stroke-width: 7;
     stroke-linecap: butt;
     filter: drop-shadow(0 0 4px rgba(79,195,247,0.5));
   }
+  .line.ai {
+    stroke: #ff80ab;
+    filter: drop-shadow(0 0 4px rgba(255,128,171,0.5));
+  }
+  .line.lose {
+    stroke: #ef5350;
+    filter: drop-shadow(0 0 8px rgba(239,83,80,0.8));
+  }
   .preview {
     stroke: #ffd700;
     stroke-width: 7;
     stroke-dasharray: 12 7;
     stroke-linecap: butt;
-    opacity: 0.65;
+    opacity: 0.7;
     pointer-events: none;
+  }
+  .preview.danger {
+    stroke: #ef5350;
+    opacity: 0.85;
   }
   #status {
     min-height: 24px;
@@ -72,4 +90,596 @@
   #status.warn  { color: #ffb74d; }
   #status.win   { color: #4caf50; text-shadow: 0 0 12px rgba(76,175,80,0.5); }
   #status.lose  { color: #ef5350; text-shadow: 0 0 12px rgba(239,83,80,0.5); }
-  button
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  button {
+    background: rgba(79, 195, 247, 0.12);
+    color: #4fc3f7;
+    border: 1px solid rgba(79, 195, 247, 0.4);
+    border-radius: 10px;
+    padding: 8px 22px;
+    font-size: 14px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+  }
+  button:hover {
+    background: rgba(79, 195, 247, 0.25);
+    box-shadow: 0 0 16px rgba(79,195,247,0.3);
+  }
+  button:active { transform: scale(0.97); }
+  .rules {
+    max-width: 480px;
+    font-size: 12px;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.8;
+    margin-top: 4px;
+  }
+  .rules span { color: #9ca3af; }
+</style>
+</head>
+<body>
+  <h1>围 矩 形</h1>
+  <p class="subtitle">5×5 点阵 · 先围出矩形者败</p>
+
+  <svg id="board" viewBox="0 0 480 480"></svg>
+
+  <div id="status" class="info">点击两个同一行/列的圆点连线</div>
+
+  <div class="controls">
+    <button id="restartBtn">重新开始</button>
+  </div>
+
+  <div class="rules">
+    规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
+    若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
+    蓝线 = 你，粉线 = 电脑。
+  </div>
+
+<script>
+(() => {
+  const N = 5;                 // 5×5 点阵
+  const MARGIN = 50;
+  const SIZE = 480;
+  const STEP = (SIZE - MARGIN * 2) / (N - 1); // 95
+
+  // 单位边编号：
+  // 水平边 H(r,c): r∈[0,4], c∈[0,3] -> 0..19
+  // 垂直边 V(r,c): r∈[0,3], c∈[0,4] -> 20..39
+  const H_IDX = (r, c) => r * (N - 1) + c;
+  const V_IDX = (r, c) => N * (N - 1) + r * N + c;
+
+  // 状态用两个 20-bit 整数表示（避免 JS 有符号位问题）
+  function addEdgeToMask(id, obj) {
+    if (id < 20) obj.lo |= (1 << id);
+    else obj.hi |= (1 << (id - 20));
+  }
+
+  // 预生成所有 100 个矩形（四条边对应的单位边掩码）
+  const rectLo = [], rectHi = [];
+  for (let r1 = 0; r1 < N; r1++) {
+    for (let r2 = r1 + 1; r2 < N; r2++) {
+      for (let c1 = 0; c1 < N; c1++) {
+        for (let c2 = c1 + 1; c2 < N; c2++) {
+          const m = { lo: 0, hi: 0 };
+          for (let c = c1; c < c2; c++) {
+            addEdgeToMask(H_IDX(r1, c), m);
+            addEdgeToMask(H_IDX(r2, c), m);
+          }
+          for (let r = r1; r < r2; r++) {
+            addEdgeToMask(V_IDX(r, c1), m);
+            addEdgeToMask(V_IDX(r, c2), m);
+          }
+          rectLo.push(m.lo);
+          rectHi.push(m.hi);
+        }
+      }
+    }
+  }
+  const RECT_COUNT = rectLo.length; // 100
+
+  // 预生成所有可能的线段（100 条：50 横 + 50 竖）
+  const moves = [];
+  // 水平线段
+  for (let r = 0; r < N; r++) {
+    for (let c1 = 0; c1 < N; c1++) {
+      for (let c2 = c1 + 1; c2 < N; c2++) {
+        const m = { lo: 0, hi: 0 };
+        for (let c = c1; c < c2; c++) addEdgeToMask(H_IDX(r, c), m);
+        moves.push({
+          r1: r, c1: c1, r2: r, c2: c2,
+          maskLo: m.lo, maskHi: m.hi,
+          len: c2 - c1,
+          dir: 'H'
+        });
+      }
+    }
+  }
+  // 垂直线段
+  for (let c = 0; c < N; c++) {
+    for (let r1 = 0; r1 < N; r1++) {
+      for (let r2 = r1 + 1; r2 < N; r2++) {
+        const m = { lo: 0, hi: 0 };
+        for (let r = r1; r < r2; r++) addEdgeToMask(V_IDX(r, c), m);
+        moves.push({
+          r1: r1, c1: c, r2: r2, c2: c,
+          maskLo: m.lo, maskHi: m.hi,
+          len: r2 - r1,
+          dir: 'V'
+        });
+      }
+    }
+  }
+
+  // 判断是否形成至少一个矩形
+  function hasRect(lo, hi) {
+    for (let i = 0; i < RECT_COUNT; i++) {
+      if ((lo & rectLo[i]) === rectLo[i] && (hi & rectHi[i]) === rectHi[i]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 判断线段是否合法（不覆盖已有单位边）
+  function isLegal(mv, lo, hi) {
+    return (lo & mv.maskLo) === 0 && (hi & mv.maskHi) === 0;
+  }
+
+  // 判断线段是否安全（合法且走完不形成矩形）
+  function isSafe(mv, lo, hi) {
+    if (!isLegal(mv, lo, hi)) return false;
+    return !hasRect(lo | mv.maskLo, hi | mv.maskHi);
+  }
+
+  // 统计当前局面安全步数
+  function countSafeMoves(lo, hi) {
+    let cnt = 0;
+    for (let i = 0; i < moves.length; i++) {
+      if (isSafe(moves[i], lo, hi)) cnt++;
+    }
+    return cnt;
+  }
+
+  // 找出指定两点对应的线段
+  function findMove(r1, c1, r2, c2) {
+    if (r1 > r2 || (r1 === r2 && c1 > c2)) {
+      [r1, r2] = [r2, r1];
+      [c1, c2] = [c2, c1];
+    }
+    for (let i = 0; i < moves.length; i++) {
+      const m = moves[i];
+      if (m.r1 === r1 && m.c1 === c1 && m.r2 === r2 && m.c2 === c2) return m;
+    }
+    return null;
+  }
+
+  // ============ AI 搜索 ============
+  // 使用 Alpha-Beta + 迭代加深 + 启发式排序
+  let searchStart = 0;
+  const TIME_LIMIT = 320; // ms
+
+  function timeUp() {
+    return performance.now() - searchStart > TIME_LIMIT;
+  }
+
+  // 从当前玩家视角评估状态
+  function evaluate(lo, hi) {
+    // 生成安全走法
+    const safe = [];
+    for (let i = 0; i < moves.length; i++) {
+      if (isSafe(moves[i], lo, hi)) safe.push(moves[i]);
+    }
+    if (safe.length === 0) return -1000000; // 无安全步可走 = 必败
+
+    // 如果存在一步让对手无安全步可走，直接大优
+    for (let i = 0; i < safe.length; i++) {
+      const mv = safe[i];
+      const nlo = lo | mv.maskLo, nhi = hi | mv.maskHi;
+      if (countSafeMoves(nlo, nhi) === 0) {
+        return 500000;
+      }
+    }
+
+    // 否则综合安全步数：一般剩余安全步越少，对手空间越紧；
+    // 但这里是从当前走子方角度，给一个温和启发。
+    let score = safe.length * 8;
+    // 短线段优先保留更多可能性
+    let shortBonus = 0;
+    for (let i = 0; i < safe.length; i++) {
+      if (safe[i].len === 1) shortBonus += 1;
+    }
+    score += shortBonus * 2;
+    return score;
+  }
+
+  // Negamax alpha-beta
+  function negamax(lo, hi, depth, alpha, beta) {
+    if (timeUp()) return 0;
+
+    // 终端：当前玩家没有任何安全走法 -> 当前玩家输
+    // 注意：为了速度，这里先不做全量 countSafeMoves，只在叶或浅层查
+    const safeList = [];
+    for (let i = 0; i < moves.length; i++) {
+      if (isSafe(moves[i], lo, hi)) safeList.push(moves[i]);
+    }
+    if (safeList.length === 0) return -1000000;
+
+    if (depth === 0) return evaluate(lo, hi);
+
+    // 走法排序：优先让对手安全步数少的
+    safeList.sort((a, b) => {
+      const alo = lo | a.maskLo, ahi = hi | a.maskHi;
+      const blo = lo | b.maskLo, bhi = hi | b.maskHi;
+      const ac = countSafeMoves(alo, ahi);
+      const bc = countSafeMoves(blo, bhi);
+      if (ac !== bc) return ac - bc;
+      return a.len - b.len;
+    });
+
+    // 限制每层候选数，防止爆炸
+    const LIMIT = depth >= 3 ? 14 : 22;
+    const count = Math.min(safeList.length, LIMIT);
+
+    let best = -Infinity;
+    for (let i = 0; i < count; i++) {
+      if (timeUp()) break;
+      const mv = safeList[i];
+      const nlo = lo | mv.maskLo, nhi = hi | mv.maskHi;
+      const val = -negamax(nlo, nhi, depth - 1, -beta, -alpha);
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best === -Infinity ? -1000000 : best;
+  }
+
+  // AI 选择走法
+  function findBestMove(lo, hi) {
+    const legal = [];
+    const safe = [];
+    for (let i = 0; i < moves.length; i++) {
+      const mv = moves[i];
+      if (isLegal(mv, lo, hi)) {
+        legal.push(mv);
+        if (!hasRect(lo | mv.maskLo, hi | mv.maskHi)) {
+          safe.push(mv);
+        }
+      }
+    }
+
+    // 无合法走法（理论不会发生）
+    if (legal.length === 0) return null;
+
+    // 如果没有安全走法，AI 被迫走一步并输，随便选一条最短的
+    if (safe.length === 0) {
+      legal.sort((a, b) => a.len - b.len);
+      return { move: legal[0], forcedLose: true };
+    }
+
+    // 1. 立即找必胜陷阱：走完后对手安全步数 == 0
+    for (let i = 0; i < safe.length; i++) {
+      const mv = safe[i];
+      const nlo = lo | mv.maskLo, nhi = hi | mv.maskHi;
+      if (countSafeMoves(nlo, nhi) === 0) {
+        return { move: mv, forcedLose: false };
+      }
+    }
+
+    // 2. 迭代加深搜索
+    searchStart = performance.now();
+    let bestMove = safe[0];
+
+    // 先按启发排序根节点
+    safe.sort((a, b) => {
+      const ac = countSafeMoves(lo | a.maskLo, hi | a.maskHi);
+      const bc = countSafeMoves(lo | b.maskLo, hi | b.maskHi);
+      if (ac !== bc) return ac - bc;
+      return a.len - b.len;
+    });
+
+    const rootLimit = Math.min(safe.length, 26);
+
+    for (let depth = 1; depth <= 5; depth++) {
+      let localBest = safe[0];
+      let localBestVal = -Infinity;
+      let alpha = -Infinity;
+      let aborted = false;
+
+      for (let i = 0; i < rootLimit; i++) {
+        if (timeUp()) { aborted = true; break; }
+        const mv = safe[i];
+        const nlo = lo | mv.maskLo, nhi = hi | mv.maskHi;
+        const val = -negamax(nlo, nhi, depth - 1, -Infinity, -alpha);
+        if (val > localBestVal) {
+          localBestVal = val;
+          localBest = mv;
+        }
+        if (val > alpha) alpha = val;
+      }
+
+      if (!aborted || localBestVal > -Infinity) {
+        bestMove = localBest;
+      }
+      if (aborted) break;
+      if (localBestVal >= 500000) break; // 找到强制胜
+    }
+
+    return { move: bestMove, forcedLose: false };
+  }
+
+  // ============ 渲染与交互 ============
+  const svg = document.getElementById('board');
+  const statusEl = document.getElementById('status');
+  const restartBtn = document.getElementById('restartBtn');
+
+  let stateLo = 0, stateHi = 0;
+  let turn = 'player'; // 'player' | 'ai'
+  let gameOver = false;
+  let selected = null; // {r, c}
+  let aiBusy = false;
+  let previewLine = null;
+
+  function pos(r, c) {
+    return {
+      x: MARGIN + c * STEP,
+      y: MARGIN + r * STEP
+    };
+  }
+
+  function setStatus(text, cls = 'info') {
+    statusEl.textContent = text;
+    statusEl.className = cls;
+  }
+
+  // 清空并重建 SVG
+  function render() {
+    svg.innerHTML = '';
+
+    // 1. 已画线段（先画线，再画点，保证点在线上层）
+    const lineGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svg.appendChild(lineGroup);
+
+    // 遍历所有单位边，如果被占用就画
+    // 为了连接更平滑，仍然逐单位边画，stroke-linecap: butt 可无缝连接
+    for (let id = 0; id < 40; id++) {
+      let occupied = false;
+      if (id < 20) occupied = ((stateLo >> id) & 1) === 1;
+      else occupied = ((stateHi >> (id - 20)) & 1) === 1;
+
+      if (!occupied) continue;
+
+      let r1, c1, r2, c2;
+      if (id < 20) {
+        // 水平边
+        const r = Math.floor(id / (N - 1));
+        const c = id % (N - 1);
+        r1 = r; c1 = c; r2 = r; c2 = c + 1;
+      } else {
+        // 垂直边
+        const t = id - 20;
+        const r = Math.floor(t / N);
+        const c = t % N;
+        r1 = r; c1 = c; r2 = r + 1; c2 = c;
+      }
+
+      const p1 = pos(r1, c1), p2 = pos(r2, c2);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p1.x);
+      line.setAttribute('y1', p1.y);
+      line.setAttribute('x2', p2.x);
+      line.setAttribute('y2', p2.y);
+      line.setAttribute('class', 'line');
+      lineGroup.appendChild(line);
+    }
+
+    // 2. 预览线
+    if (previewLine) {
+      const p1 = pos(previewLine.r1, previewLine.c1);
+      const p2 = pos(previewLine.r2, previewLine.c2);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', p1.x);
+      line.setAttribute('y1', p1.y);
+      line.setAttribute('x2', p2.x);
+      line.setAttribute('y2', p2.y);
+      line.setAttribute('class', 'preview' + (previewLine.danger ? ' danger' : ''));
+      lineGroup.appendChild(line);
+    }
+
+    // 3. 点阵
+    const dotGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    svg.appendChild(dotGroup);
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const p = pos(r, c);
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', p.x);
+        dot.setAttribute('cy', p.y);
+        dot.setAttribute('r', 7);
+        let cls = 'dot';
+        if (selected && selected.r === r && selected.c === c) cls += ' selected';
+        if (gameOver || turn !== 'player') cls += ' disabled';
+        dot.setAttribute('class', cls);
+        dot.dataset.r = r;
+        dot.dataset.c = c;
+        dotGroup.appendChild(dot);
+      }
+    }
+  }
+
+  // 高亮最后导致失败的矩形？简化：找到导致 hasRect 的矩形并高亮四条边
+  function highlightLosingRect(lo, hi) {
+    for (let i = 0; i < RECT_COUNT; i++) {
+      if ((lo & rectLo[i]) === rectLo[i] && (hi & rectHi[i]) === rectHi[i]) {
+        // 找到该矩形边，把 svg 中对应线段改红
+        // 为简单起见，重新遍历 40 条边，属于该矩形的标红
+        const rectMaskLo = rectLo[i], rectMaskHi = rectHi[i];
+        const lines = svg.querySelectorAll('line.line');
+        let idx = 0;
+        for (let id = 0; id < 40; id++) {
+          let occupied = false;
+          if (id < 20) occupied = ((stateLo >> id) & 1) === 1;
+          else occupied = ((stateHi >> (id - 20)) & 1) === 1;
+          if (!occupied) continue;
+          const inRect = id < 20
+            ? ((rectMaskLo >> id) & 1) === 1
+            : ((rectMaskHi >> (id - 20)) & 1) === 1;
+          // 因为 lines 只包含已占用边，按顺序对应
+          if (inRect && lines[idx]) {
+            lines[idx].setAttribute('class', 'line lose');
+          }
+          idx++;
+        }
+        break;
+      }
+    }
+  }
+
+  function resetGame() {
+    stateLo = 0;
+    stateHi = 0;
+    turn = 'player';
+    gameOver = false;
+    selected = null;
+    aiBusy = false;
+    previewLine = null;
+    setStatus('点击两个同一行/列的圆点连线', 'info');
+    render();
+  }
+
+  function applyMove(mv, isAI) {
+    stateLo |= mv.maskLo;
+    stateHi |= mv.maskHi;
+    selected = null;
+    previewLine = null;
+
+    const lost = hasRect(stateLo, stateHi);
+    render();
+
+    if (lost) {
+      gameOver = true;
+      highlightLosingRect(stateLo, stateHi);
+      if (isAI) {
+        setStatus('电脑围成了矩形，你赢了！', 'win');
+      } else {
+        setStatus('你围成了矩形，你输了！', 'lose');
+      }
+      return;
+    }
+
+    // 切换回合
+    turn = isAI ? 'player' : 'ai';
+    render();
+
+    if (turn === 'ai') {
+      aiBusy = true;
+      setStatus('电脑思考中...', 'info');
+      setTimeout(() => {
+        const res = findBestMove(stateLo, stateHi);
+        aiBusy = false;
+        if (!res || !res.move) {
+          gameOver = true;
+          setStatus('电脑无路可走，你赢了！', 'win');
+          return;
+        }
+        applyMove(res.move, true);
+      }, 260);
+    } else {
+      setStatus('轮到你走', 'info');
+    }
+  }
+
+  // 鼠标事件
+  svg.addEventListener('click', (e) => {
+    if (gameOver || turn !== 'player' || aiBusy) return;
+
+    const target = e.target;
+    if (!target.classList.contains('dot')) return;
+
+    const r = parseInt(target.dataset.r, 10);
+    const c = parseInt(target.dataset.c, 10);
+
+    if (!selected) {
+      selected = { r, c };
+      render();
+      setStatus('再点击同一行或同一列的另一个点', 'info');
+      return;
+    }
+
+    if (selected.r === r && selected.c === c) {
+      selected = null;
+      previewLine = null;
+      render();
+      setStatus('已取消选择，请重新点击一个点', 'info');
+      return;
+    }
+
+    // 必须同一行或同一列
+    if (selected.r !== r && selected.c !== c) {
+      setStatus('只能连接同一行或同一列的点！', 'warn');
+      return;
+    }
+
+    const mv = findMove(selected.r, selected.c, r, c);
+    if (!mv || !isLegal(mv, stateLo, stateHi)) {
+      setStatus('这条线段已被占用或不可连接，请重新选择', 'warn');
+      return;
+    }
+
+    applyMove(mv, false);
+  });
+
+  // 悬停预览
+  svg.addEventListener('mousemove', (e) => {
+    if (gameOver || turn !== 'player' || aiBusy || !selected) return;
+    const target = e.target;
+    if (!target.classList.contains('dot')) {
+      if (previewLine) {
+        previewLine = null;
+        render();
+      }
+      return;
+    }
+    const r = parseInt(target.dataset.r, 10);
+    const c = parseInt(target.dataset.c, 10);
+    if (r === selected.r && c === selected.c) {
+      if (previewLine) { previewLine = null; render(); }
+      return;
+    }
+    if (selected.r !== r && selected.c !== c) {
+      if (previewLine) { previewLine = null; render(); }
+      return;
+    }
+    const mv = findMove(selected.r, selected.c, r, c);
+    if (!mv || !isLegal(mv, stateLo, stateHi)) {
+      if (previewLine) { previewLine = null; render(); }
+      return;
+    }
+    const danger = hasRect(stateLo | mv.maskLo, stateHi | mv.maskHi);
+    previewLine = {
+      r1: mv.r1, c1: mv.c1,
+      r2: mv.r2, c2: mv.c2,
+      danger
+    };
+    render();
+  });
+
+  svg.addEventListener('mouseleave', () => {
+    if (previewLine) {
+      previewLine = null;
+      render();
+    }
+  });
+
+  restartBtn.addEventListener('click', resetGame);
+
+  resetGame();
+})();
+</script>
+</body>
+</html>
