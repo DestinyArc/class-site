@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>围矩形 — 5×5 点阵</title>
 
-<!-- Supabase Realtime SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -102,8 +101,10 @@
     display: flex;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
   }
-  .mode-bar button, .online-panel button, #restartBtn {
+  .mode-bar button, .online-panel button, #restartBtn, .link-btn {
     background: rgba(79, 195, 247, 0.12);
     color: #4fc3f7;
     border: 1px solid rgba(79, 195, 247, 0.4);
@@ -114,11 +115,11 @@
     letter-spacing: 1px;
     transition: all 0.2s;
   }
-  .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover {
+  .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover, .link-btn:hover {
     background: rgba(79, 195, 247, 0.25);
     box-shadow: 0 0 16px rgba(79,195,247,0.3);
   }
-  .mode-bar button:active, .online-panel button:active, #restartBtn:active {
+  .mode-bar button:active, .online-panel button:active, #restartBtn:active, .link-btn:active {
     transform: scale(0.97);
   }
   .mode-bar button.active {
@@ -127,6 +128,17 @@
     box-shadow: 0 0 16px rgba(79,195,247,0.35);
   }
   .online-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    background: rgba(15, 22, 41, 0.55);
+    border: 1px solid rgba(79, 195, 247, 0.18);
+    border-radius: 14px;
+    padding: 12px 16px;
+    max-width: 92vw;
+  }
+  .online-row {
     display: flex;
     gap: 8px;
     align-items: center;
@@ -140,9 +152,9 @@
     color: #e8e8e8;
     padding: 8px 12px;
     font-size: 14px;
-    width: 160px;
+    width: 210px;
     outline: none;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     text-transform: uppercase;
   }
   #roomInput:focus {
@@ -153,7 +165,23 @@
     font-size: 12px;
     color: #8a8aa8;
     min-height: 18px;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
+    text-align: center;
+    max-width: 92vw;
+  }
+  .admin-note {
+    font-size: 11px;
+    color: #5b6480;
+    text-align: center;
+    max-width: 420px;
+    line-height: 1.6;
+    display: none;
+  }
+  .admin-note code {
+    color: #7aa7c7;
+    background: rgba(79,195,247,0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
   }
   .controls {
     display: flex;
@@ -163,7 +191,7 @@
     justify-content: center;
   }
   .rules {
-    max-width: 480px;
+    max-width: 520px;
     font-size: 12px;
     color: #6b7280;
     text-align: center;
@@ -171,6 +199,19 @@
     margin-top: 2px;
   }
   .rules span { color: #9ca3af; }
+  .turn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #9ca3af;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .dot-blue { width: 8px; height: 8px; border-radius: 50%; background: #4fc3f7; display:inline-block; }
+  .dot-pink { width: 8px; height: 8px; border-radius: 50%; background: #ff80ab; display:inline-block; }
 </style>
 </head>
 <body>
@@ -179,35 +220,49 @@
 
   <div class="mode-bar">
     <button id="modeAiBtn" class="active">单机 vs AI</button>
+    <button id="modeLocalBtn">同屏双人</button>
     <button id="modeOnlineBtn">联机对战</button>
   </div>
 
-  <div id="onlinePanel" class="online-panel" style="display:none;">
-    <input id="roomInput" placeholder="房间号，如 ABCD" maxlength="8" autocomplete="off">
-    <button id="joinRoomBtn">加入 / 创建</button>
-    <button id="leaveRoomBtn" style="display:none;">离开房间</button>
+  <div id="onlinePanel" class="online-panel">
+    <div class="online-row">
+      <input id="roomInput" placeholder="输入房间号（如 8888 或 ABCD）" maxlength="8" autocomplete="off">
+      <button id="joinRoomBtn">进入房间</button>
+      <button id="leaveRoomBtn" style="display:none;">离开房间</button>
+    </div>
+    <div id="roomHint" class="room-info">同一房间号的前两人自动配对：先进入者是先手（蓝线），后进入者是后手（粉线）。</div>
   </div>
 
   <div id="roomInfo" class="room-info"></div>
 
+  <div class="turn-chip" id="turnChip">
+    <span class="dot-blue"></span><span id="chipText">蓝线：你</span>
+    <span style="opacity:0.35">|</span>
+    <span class="dot-pink"></span><span id="chipText2">粉线：电脑</span>
+  </div>
+
   <svg id="board" viewBox="0 0 480 480"></svg>
 
-  <div id="status" class="info">点击两个同一行/列的圆点连线</div>
+  <div id="status" class="info">点击两个同一行/同一列的圆点连线</div>
 
   <div class="controls">
     <button id="restartBtn">重新开始</button>
   </div>
 
+  <div class="admin-note" id="adminNote">
+    站长配置说明：联机对战需要在源码顶部将 <code>SUPABASE_URL</code> 和 <code>SUPABASE_ANON_KEY</code> 替换为 Supabase 项目的真实值（免费注册即可）。未配置时仍可使用「单机 vs AI」和「同屏双人」。
+  </div>
+
   <div class="rules">
     规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
     若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
-    单机：蓝线 = 你，粉线 = 电脑。联机：蓝线 = 先手 A，粉线 = 后手 B。
+    蓝线 = 先手/玩家，粉线 = 后手/电脑。悬停时红色虚线表示“这步会输”，请避开。
   </div>
 
 <script>
 (() => {
   // ============================================================
-  // 1. Supabase 配置（必须替换成你自己的项目 URL 和 anon key）
+  // 1. Supabase 配置（站长填写；不填也能玩单机和同屏双人）
   // ============================================================
   const SUPABASE_URL = 'YOUR_SUPABASE_URL';
   const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
@@ -238,7 +293,6 @@
     else obj.hi |= (1 << (id - 20));
   }
 
-  // 所有矩形
   const rectLo = [], rectHi = [];
   for (let r1 = 0; r1 < N; r1++) {
     for (let r2 = r1 + 1; r2 < N; r2++) {
@@ -261,7 +315,6 @@
   }
   const RECT_COUNT = rectLo.length;
 
-  // 所有可能线段
   const moves = [];
   for (let r = 0; r < N; r++) {
     for (let c1 = 0; c1 < N; c1++) {
@@ -463,31 +516,36 @@
   }
 
   // ============================================================
-  // 4. DOM 与游戏状态
+  // 4. DOM 与状态
   // ============================================================
   const svg = document.getElementById('board');
   const statusEl = document.getElementById('status');
   const restartBtn = document.getElementById('restartBtn');
 
   const modeAiBtn = document.getElementById('modeAiBtn');
+  const modeLocalBtn = document.getElementById('modeLocalBtn');
   const modeOnlineBtn = document.getElementById('modeOnlineBtn');
+
   const onlinePanel = document.getElementById('onlinePanel');
   const roomInput = document.getElementById('roomInput');
   const joinRoomBtn = document.getElementById('joinRoomBtn');
   const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+  const roomHint = document.getElementById('roomHint');
   const roomInfo = document.getElementById('roomInfo');
+  const adminNote = document.getElementById('adminNote');
 
-  // 棋盘状态
+  const chipText = document.getElementById('chipText');
+  const chipText2 = document.getElementById('chipText2');
+
   let stateLo = 0, stateHi = 0;
-  // 线条归属：A / B（单机时 A=玩家，B=电脑；联机时 A=先手，B=后手）
   let ownerALo = 0, ownerAHi = 0;
   let ownerBLo = 0, ownerBHi = 0;
 
-  // 模式
-  let mode = 'ai'; // 'ai' | 'online'
+  // mode: 'ai' | 'local2p' | 'online'
+  let mode = 'ai';
 
-  // 单机回合：'player' | 'ai'
-  // 联机回合：'A' | 'B'
+  // ai: 'player' | 'ai'
+  // local2p / online: 'A' | 'B'
   let turn = 'player';
 
   let gameOver = false;
@@ -495,7 +553,6 @@
   let aiBusy = false;
   let previewLine = null;
 
-  // 联机状态
   const myId = (crypto && crypto.randomUUID)
     ? crypto.randomUUID()
     : 'u-' + Math.random().toString(36).slice(2) + '-' + Date.now();
@@ -504,12 +561,14 @@
   let roomCode = '';
   let mySeat = null; // 'A' | 'B'
   let onlinePhase = 'idle'; // idle | connecting | waiting | playing | over | full
+  let hadOpponent = false;
+
+  if (!sbConfigured) {
+    adminNote.style.display = 'block';
+  }
 
   function pos(r, c) {
-    return {
-      x: MARGIN + c * STEP,
-      y: MARGIN + r * STEP
-    };
+    return { x: MARGIN + c * STEP, y: MARGIN + r * STEP };
   }
 
   function setStatus(text, cls = 'info') {
@@ -525,13 +584,28 @@
 
   function canHumanInteract() {
     if (gameOver) return false;
-    if (mode === 'ai') {
-      return turn === 'player' && !aiBusy;
-    }
-    if (mode === 'online') {
-      return onlinePhase === 'playing' && turn === mySeat;
-    }
+    if (mode === 'ai') return turn === 'player' && !aiBusy;
+    if (mode === 'local2p') return true;
+    if (mode === 'online') return onlinePhase === 'playing' && turn === mySeat;
     return false;
+  }
+
+  function updateChip() {
+    if (mode === 'ai') {
+      chipText.textContent = '蓝线：你';
+      chipText2.textContent = '粉线：电脑';
+    } else if (mode === 'local2p') {
+      chipText.textContent = '蓝线：玩家 A（先手）';
+      chipText2.textContent = '粉线：玩家 B（后手）';
+    } else {
+      if (!mySeat) {
+        chipText.textContent = '蓝线：先手';
+        chipText2.textContent = '粉线：后手';
+      } else {
+        chipText.textContent = mySeat === 'A' ? '蓝线：你（先手）' : '蓝线：对方（先手）';
+        chipText2.textContent = mySeat === 'B' ? '粉线：你（后手）' : '粉线：对方（后手）';
+      }
+    }
   }
 
   // ============================================================
@@ -544,8 +618,7 @@
     svg.appendChild(lineGroup);
 
     for (let id = 0; id < 40; id++) {
-      const occupied = isBit(stateLo, stateHi, id);
-      if (!occupied) continue;
+      if (!isBit(stateLo, stateHi, id)) continue;
 
       let r1, c1, r2, c2;
       if (id < 20) {
@@ -608,6 +681,8 @@
         dotGroup.appendChild(dot);
       }
     }
+
+    updateChip();
   }
 
   function highlightLosingRect(lo, hi) {
@@ -645,12 +720,21 @@
     previewLine = null;
   }
 
-  function resetLocalAiGame() {
+  function resetAiGame() {
     resetBoardOnly();
     turn = 'player';
     gameOver = false;
     aiBusy = false;
-    setStatus('点击两个同一行/列的圆点连线', 'info');
+    setStatus('点击两个同一行或同一列的圆点连线', 'info');
+    render();
+  }
+
+  function resetLocal2PGame() {
+    resetBoardOnly();
+    turn = 'A';
+    gameOver = false;
+    aiBusy = false;
+    setStatus('同屏双人：玩家 A（蓝线，先手）先走', 'info');
     render();
   }
 
@@ -668,9 +752,6 @@
     });
   }
 
-  // actor:
-  // 单机: 'player' | 'ai'
-  // 联机: 'A' | 'B'
   function applyMove(mv, actor) {
     stateLo |= mv.maskLo;
     stateHi |= mv.maskHi;
@@ -699,17 +780,14 @@
       highlightLosingRect(stateLo, stateHi);
 
       if (mode === 'ai') {
-        if (actor === 'ai') {
-          setStatus('电脑围成了矩形，你赢了！', 'win');
-        } else {
-          setStatus('你围成了矩形，你输了！', 'lose');
-        }
+        if (actor === 'ai') setStatus('电脑围成了矩形，你赢了！', 'win');
+        else setStatus('你围成了矩形，你输了！', 'lose');
+      } else if (mode === 'local2p') {
+        if (actor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
+        else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
       } else {
-        if (actor === mySeat) {
-          setStatus('你围成了矩形，你输了！', 'lose');
-        } else {
-          setStatus('对方围成了矩形，你赢了！', 'win');
-        }
+        if (actor === mySeat) setStatus('你围成了矩形，你输了！', 'lose');
+        else setStatus('对方围成了矩形，你赢了！', 'win');
       }
       return;
     }
@@ -738,12 +816,19 @@
       } else {
         setStatus('轮到你走', 'info');
       }
+    } else if (mode === 'local2p') {
+      turn = actor === 'A' ? 'B' : 'A';
+      render();
+      setStatus(
+        turn === 'A' ? '轮到玩家 A（蓝线，先手）走' : '轮到玩家 B（粉线，后手）走',
+        'info'
+      );
     } else {
       turn = actor === 'A' ? 'B' : 'A';
       render();
 
       if (actor === mySeat) {
-        setStatus('等待对方走棋...', 'info');
+        setStatus('已落子，等待对方走棋...', 'info');
       } else {
         setStatus('轮到你走', 'info');
       }
@@ -751,13 +836,19 @@
   }
 
   // ============================================================
-  // 7. 联机逻辑（Supabase Realtime）
+  // 7. 联机逻辑
   // ============================================================
-  function updateOnlineUI() {
+  function updateModeUI() {
     modeAiBtn.classList.toggle('active', mode === 'ai');
+    modeLocalBtn.classList.toggle('active', mode === 'local2p');
     modeOnlineBtn.classList.toggle('active', mode === 'online');
+
     onlinePanel.style.display = mode === 'online' ? 'flex' : 'none';
     leaveRoomBtn.style.display = (mode === 'online' && channel) ? 'inline-block' : 'none';
+
+    if (!sbConfigured) {
+      adminNote.style.display = 'block';
+    }
   }
 
   function updateRoomInfo() {
@@ -766,11 +857,13 @@
       return;
     }
     if (!channel) {
-      roomInfo.textContent = roomCode ? ('房间号：' + roomCode) : '';
+      roomInfo.textContent = roomCode ? ('当前房间：' + roomCode) : '';
       return;
     }
-    const seatText = mySeat ? ('你是 ' + mySeat + (mySeat === 'A' ? '（先手）' : '（后手）')) : '';
-    roomInfo.textContent = '房间：' + roomCode + (seatText ? ' · ' + seatText : '');
+    const seatText = mySeat
+      ? ('你是 ' + (mySeat === 'A' ? '先手（蓝线）' : '后手（粉线）'))
+      : '';
+    roomInfo.textContent = '房间 ' + roomCode + (seatText ? ' · ' + seatText : '');
   }
 
   function cleanupChannel() {
@@ -786,11 +879,13 @@
     cleanupChannel();
     mySeat = null;
     onlinePhase = 'idle';
+    hadOpponent = false;
     roomCode = '';
     gameOver = false;
     aiBusy = false;
     resetBoardOnly();
-    updateOnlineUI();
+
+    updateModeUI();
     updateRoomInfo();
 
     try {
@@ -801,14 +896,16 @@
   }
 
   async function joinRoom(rawCode) {
+    // 未配置时给玩家友好提示，而不是甩英文变量名
     if (!sb) {
-      setStatus('未配置 Supabase：请先在代码中填写 SUPABASE_URL 和 SUPABASE_ANON_KEY', 'warn');
+      setStatus('联机房间暂未开启（站长尚未配置联机服务）。你可以先玩「单机 vs AI」或「同屏双人」。', 'warn');
+      roomHint.textContent = '若你是站长：在源码顶部填入 Supabase 的 URL 与 anon key 即可开启跨设备联机。';
       return;
     }
 
-    const code = String(rawCode || '').trim().toUpperCase();
+    const code = String(rawCode || '').trim().toUpperCase().slice(0, 8);
     if (!code || code.length < 2) {
-      setStatus('请输入至少 2 个字符的房间号', 'warn');
+      setStatus('请先输入 2～8 位房间号，例如 8888 或 ABCD', 'warn');
       return;
     }
 
@@ -818,17 +915,17 @@
     mode = 'online';
     onlinePhase = 'connecting';
     mySeat = null;
+    hadOpponent = false;
     gameOver = false;
     aiBusy = false;
     resetBoardOnly();
     turn = 'A';
 
-    updateOnlineUI();
+    updateModeUI();
     updateRoomInfo();
-    setStatus('正在连接房间 ' + roomCode + ' ...', 'info');
+    setStatus('正在进入房间 ' + roomCode + ' ...', 'info');
     render();
 
-    // 更新 URL
     try {
       const url = new URL(location.href);
       url.searchParams.set('room', roomCode);
@@ -844,7 +941,6 @@
       }
     });
 
-    // Presence 同步：分配座位、检测人数、检测对手离开
     channel.on('presence', { event: 'sync' }, () => {
       if (mode !== 'online' || !channel) return;
 
@@ -878,7 +974,7 @@
       if (!meInTop2) {
         onlinePhase = 'full';
         gameOver = true;
-        setStatus('房间已满（仅支持 2 人对战），请离开或换房间', 'warn');
+        setStatus('房间 ' + roomCode + ' 人数已满（仅支持 2 人），请更换房间号', 'warn');
         render();
         return;
       }
@@ -892,17 +988,24 @@
       }
 
       if (top2.length < 2) {
-        // 只有自己
         onlinePhase = 'waiting';
-        setStatus(
-          '房间 ' + roomCode + ' 等待对手加入...（你是 ' + mySeat + '）',
-          'info'
-        );
+        if (hadOpponent) {
+          setStatus('对方已离开房间，正在等待新对手加入...', 'warn');
+        } else {
+          setStatus(
+            '房间 ' + roomCode + ' 已创建，等待对手输入相同房间号加入（你是' +
+            (mySeat === 'A' ? '先手·蓝线' : '后手·粉线') + '）',
+            'info'
+          );
+        }
+        hadOpponent = false;
         render();
         return;
       }
 
-      // 2 人都在
+      // 两人都在
+      hadOpponent = true;
+
       if (onlinePhase === 'waiting' || onlinePhase === 'connecting') {
         onlinePhase = 'playing';
 
@@ -913,20 +1016,19 @@
         if (mySeat === 'A') {
           setStatus(
             (stateLo === 0 && stateHi === 0 && !gameOver)
-              ? '你是先手（A），轮到你走'
-              : '对手已重新加入，已同步当前棋盘',
+              ? '双方已就位，你是先手（蓝线），请走棋'
+              : '对手已重新连入，已同步当前棋盘',
             'info'
           );
         } else {
           setStatus(
-            turn === 'B' ? '轮到你走' : '你是后手（B），等待先手走棋...',
+            turn === 'B' ? '双方已就位，轮到你先手走棋（粉线）' : '双方已就位，你是后手（粉线），等待先手走棋...',
             'info'
           );
         }
 
         render();
 
-        // 先手广播当前状态，确保后手同步
         if (mySeat === 'A') {
           channel.send({
             type: 'broadcast',
@@ -944,13 +1046,11 @@
             }
           });
         }
-      } else if (onlinePhase === 'playing' || onlinePhase === 'over') {
-        // 已开局，无需重置
+      } else {
         render();
       }
     });
 
-    // 收到状态同步
     channel.on('broadcast', { event: 'sync' }, ({ payload }) => {
       if (mode !== 'online' || !payload) return;
       if (payload.from === myId) return;
@@ -968,13 +1068,12 @@
       render();
 
       if (gameOver) {
-        setStatus('游戏已结束，可点击重新开始', 'info');
+        setStatus('上一局已结束，可点击「重新开始」开新局', 'info');
       } else {
         setStatus(turn === mySeat ? '轮到你走' : '等待对方走棋...', 'info');
       }
     });
 
-    // 收到对方走法
     channel.on('broadcast', { event: 'move' }, ({ payload }) => {
       if (mode !== 'online' || !mySeat || !payload) return;
       if (payload.from === mySeat) return;
@@ -1011,10 +1110,9 @@
 
       turn = mySeat;
       render();
-      setStatus('轮到你走', 'info');
+      setStatus('对方已走棋，轮到你走', 'info');
     });
 
-    // 收到对方重新开始
     channel.on('broadcast', { event: 'restart' }, ({ payload }) => {
       if (mode !== 'online' || !payload) return;
       if (payload.from === myId) return;
@@ -1028,7 +1126,7 @@
 
       setStatus(
         mySeat === 'A'
-          ? '对方重新开始了游戏，轮到你（先手）走'
+          ? '对方重新开始了游戏，轮到你（先手·蓝线）走'
           : '对方重新开始了游戏，等待先手走棋...',
         'info'
       );
@@ -1041,11 +1139,11 @@
           joinedAt: Date.now()
         });
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-        setStatus('联机连接失败，请检查网络或 Supabase 配置', 'warn');
+        setStatus('联机连接失败，请检查网络后重试', 'warn');
       }
     });
 
-    updateOnlineUI();
+    updateModeUI();
     updateRoomInfo();
   }
 
@@ -1064,7 +1162,7 @@
     if (!selected) {
       selected = { r, c };
       render();
-      setStatus('再点击同一行或同一列的另一个点', 'info');
+      setStatus('再点击同一行或同一列的另一个点完成连线', 'info');
       return;
     }
 
@@ -1083,11 +1181,15 @@
 
     const mv = findMove(selected.r, selected.c, r, c);
     if (!mv || !isLegal(mv, stateLo, stateHi)) {
-      setStatus('这条线段已被占用或不可连接，请重新选择', 'warn');
+      setStatus('这条线段已被占用，请重新选择', 'warn');
       return;
     }
 
-    const actor = (mode === 'ai') ? 'player' : mySeat;
+    let actor;
+    if (mode === 'ai') actor = 'player';
+    else if (mode === 'local2p') actor = turn;
+    else actor = mySeat;
+
     applyMove(mv, actor);
   });
 
@@ -1096,10 +1198,7 @@
 
     const target = e.target;
     if (!target.classList.contains('dot')) {
-      if (previewLine) {
-        previewLine = null;
-        render();
-      }
+      if (previewLine) { previewLine = null; render(); }
       return;
     }
 
@@ -1139,51 +1238,70 @@
   });
 
   // ============================================================
-  // 9. 按钮事件
+  // 9. 模式与按钮
   // ============================================================
   modeAiBtn.addEventListener('click', async () => {
     if (mode === 'ai') return;
-    await leaveOnline();
+    if (mode === 'online') await leaveOnline();
     mode = 'ai';
-    updateOnlineUI();
-    resetLocalAiGame();
+    updateModeUI();
+    resetAiGame();
+  });
+
+  modeLocalBtn.addEventListener('click', async () => {
+    if (mode === 'local2p') return;
+    if (mode === 'online') await leaveOnline();
+    mode = 'local2p';
+    updateModeUI();
+    resetLocal2PGame();
   });
 
   modeOnlineBtn.addEventListener('click', async () => {
     if (mode === 'online') return;
     mode = 'online';
-    gameOver = true;
     onlinePhase = 'idle';
     mySeat = null;
+    hadOpponent = false;
+    gameOver = true;
+    aiBusy = false;
     resetBoardOnly();
-    updateOnlineUI();
+    updateModeUI();
     updateRoomInfo();
-    setStatus('输入房间号，然后点击“加入 / 创建”', 'info');
     render();
+
+    if (!sbConfigured) {
+      setStatus('联机功能暂未开启（站长尚未配置联机服务）。你可以先玩「单机 vs AI」或「同屏双人」。', 'warn');
+      roomHint.textContent = '若你是站长：在源码顶部填入 Supabase 的 URL 与 anon key 即可开启跨设备联机。';
+    } else {
+      setStatus('输入房间号后点击「进入房间」；同一房间号的前两人自动配对', 'info');
+      roomHint.textContent = '同一房间号的前两人自动配对：先进入者是先手（蓝线），后进入者是后手（粉线）。';
+    }
   });
 
-  joinRoomBtn.addEventListener('click', () => {
-    joinRoom(roomInput.value);
-  });
-
+  joinRoomBtn.addEventListener('click', () => joinRoom(roomInput.value));
   roomInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') joinRoom(roomInput.value);
   });
 
   leaveRoomBtn.addEventListener('click', async () => {
     await leaveOnline();
-    setStatus('已离开房间，可输入新房间号或切回单机', 'info');
+    setStatus('已离开房间，可输入新房间号重新进入，或切换到其他模式', 'info');
     render();
   });
 
   restartBtn.addEventListener('click', () => {
     if (mode === 'ai') {
-      resetLocalAiGame();
+      resetAiGame();
       return;
     }
 
-    // 联机模式
-    if (!channel) {
+    if (mode === 'local2p') {
+      resetLocal2PGame();
+      return;
+    }
+
+    // 联机
+    if (!channel || !sbConfigured) {
       resetBoardOnly();
       render();
       return;
@@ -1204,7 +1322,7 @@
 
     setStatus(
       mySeat === 'A'
-        ? '已重新开始，轮到你（先手）走'
+        ? '已重新开始，轮到你（先手·蓝线）走'
         : '已重新开始，等待先手走棋...',
       'info'
     );
@@ -1216,7 +1334,6 @@
     });
   });
 
-  // 页面卸载时离开频道
   window.addEventListener('pagehide', () => {
     if (channel) {
       try {
@@ -1234,12 +1351,12 @@
     const roomParam = params.get('room');
     if (roomParam) {
       roomInput.value = roomParam.toUpperCase();
-      roomInfo.textContent = '链接包含房间号：' + roomParam.toUpperCase() + '，切换联机后点击加入';
+      roomInfo.textContent = '链接包含房间号：' + roomParam.toUpperCase() + '，切到「联机对战」后点击进入房间';
     }
   } catch (e) {}
 
-  updateOnlineUI();
-  resetLocalAiGame();
+  updateModeUI();
+  resetAiGame();
 })();
 </script>
 </body>
