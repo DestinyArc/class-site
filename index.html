@@ -99,7 +99,7 @@
     font-size: 11px;
     color: #6b7280;
     text-align: center;
-    max-width: 620px;
+    max-width: 640px;
     line-height: 1.6;
   }
   .auth-hint strong { color: #9ca3af; font-weight: 600; }
@@ -240,7 +240,7 @@
     justify-content: center;
   }
   .rules {
-    max-width: 560px;
+    max-width: 580px;
     font-size: 12px;
     color: #6b7280;
     text-align: center;
@@ -500,7 +500,7 @@
       规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
       若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
       <span>仅联机对战</span>每回合限时 2 分钟，超时自动流局且当前执棋者判负；同屏双人无时限。<br>
-      单机 vs AI 不计入排行榜；同屏双人和联机对战计入。
+      <span>只有联机对战</span>计入排行榜；单机 vs AI 和同屏双人不计入。
     </div>
   </div>
 
@@ -516,7 +516,7 @@
     </div>
     <div id="rankTableWrap"></div>
     <div class="rank-note">
-      数据优先同步到 Supabase 的 <code>leaderboard</code> 表；未建表时自动保存在本地浏览器。<br>
+      仅记录联机对战结果；数据优先同步到 Supabase 的 <code>leaderboard</code> 表，未建表时自动保存在本地浏览器。<br>
       如需云端共享，请在 Supabase SQL Editor 创建 <code>leaderboard(username, wins, losses, total)</code> 表。
     </div>
   </div>
@@ -842,7 +842,6 @@
   let turnTimeoutId = null;
   let turnTickId = null;
 
-  // 用户名 -> 内部邮箱，避免暴露真实邮箱
   function usernameToEmail(username) {
     const raw = String(username || '').trim().toLowerCase();
     if (raw.includes('@')) return raw;
@@ -906,7 +905,7 @@
 
   function shouldRunTurnTimer() {
     if (gameOver) return false;
-    if (mode !== 'online') return false; // 仅联机需要时限
+    if (mode !== 'online') return false;
     if (onlinePhase !== 'playing') return false;
     return true;
   }
@@ -1237,6 +1236,7 @@
     if (resultRecorded) return;
     resultRecorded = true;
 
+    // 单机 AI：不计分
     if (mode === 'ai') {
       if (loserActor === 'player') {
         setStatus('你围成了矩形，你输了！（单机 AI 不计入排行榜）', 'lose');
@@ -1246,32 +1246,29 @@
       return;
     }
 
-    if (!currentUser) {
-      if (mode === 'local2p') {
-        if (loserActor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！（未登录，不计分）', 'win');
-        else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！（未登录，不计分）', 'win');
+    // 同屏双人：不计分（单账号无法区分双方）
+    if (mode === 'local2p') {
+      if (loserActor === 'A') {
+        setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！（同屏双人不计入排行榜）', 'win');
       } else {
-        if (loserActor === mySeat) setStatus('你围成了矩形，你输了！（未登录，不计分）', 'lose');
-        else setStatus('对方围成了矩形，你赢了！（未登录，不计分）', 'win');
+        setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！（同屏双人不计入排行榜）', 'win');
       }
       return;
     }
 
-    if (mode === 'local2p') {
-      const aLost = (loserActor === 'A');
-      await recordResultForCurrentUser(!aLost);
-      setStatus(
-        (aLost
-          ? '玩家 A（蓝线）围成了矩形，玩家 B 获胜！'
-          : '玩家 B（粉线）围成了矩形，玩家 A 获胜！') +
-        '（已记录：' + currentUser + (aLost ? ' +1 败' : ' +1 胜') + '）',
-        aLost ? 'lose' : 'win'
-      );
-      return;
-    }
-
+    // 联机对战：按各自账号与座位记分
     if (mode === 'online') {
       const selfLost = (loserActor === mySeat);
+      if (!currentUser) {
+        setStatus(
+          selfLost
+            ? '你围成了矩形，你输了！（未登录，不计分）'
+            : '对方围成了矩形，你赢了！（未登录，不计分）',
+          selfLost ? 'lose' : 'win'
+        );
+        return;
+      }
+
       await recordResultForCurrentUser(!selfLost);
       setStatus(
         (selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！') +
@@ -1281,7 +1278,6 @@
     }
   }
 
-  // 每个榜单只展示「排名、玩家、总场数、对应指标」
   function renderLeaderboard() {
     if (!leaderboardArea) return;
 
@@ -1508,7 +1504,7 @@
     turn = 'A';
     gameOver = false;
     aiBusy = false;
-    setStatus('同屏双人：玩家 A（蓝线，先手）先走（无时限）', 'info');
+    setStatus('同屏双人：玩家 A（蓝线，先手）先走（无时限，不计入排行榜）', 'info');
     render();
   }
 
