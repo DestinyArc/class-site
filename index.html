@@ -19,7 +19,7 @@
     background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
     color: #e8e8e8;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 20px;
+    padding: 18px 16px 26px;
     gap: 12px;
   }
   h1 {
@@ -33,8 +33,141 @@
   .subtitle {
     font-size: 13px;
     color: #7a7a9a;
-    margin: -4px 0 0;
+    margin: -6px 0 0;
     letter-spacing: 1px;
+  }
+
+  .auth-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(15, 22, 41, 0.72);
+    border: 1px solid rgba(79, 195, 247, 0.22);
+    border-radius: 14px;
+    padding: 8px 12px;
+    max-width: 94vw;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .auth-bar input {
+    background: rgba(9, 13, 26, 0.9);
+    border: 1px solid rgba(79, 195, 247, 0.32);
+    border-radius: 9px;
+    color: #e8e8e8;
+    padding: 7px 10px;
+    font-size: 13px;
+    outline: none;
+    width: 132px;
+  }
+  .auth-bar input:focus {
+    border-color: #4fc3f7;
+    box-shadow: 0 0 10px rgba(79,195,247,0.28);
+  }
+  .auth-bar button, .mode-bar button, .online-panel button, #restartBtn, .rank-tabs button {
+    background: rgba(79, 195, 247, 0.12);
+    color: #4fc3f7;
+    border: 1px solid rgba(79, 195, 247, 0.4);
+    border-radius: 10px;
+    padding: 7px 15px;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .auth-bar button:hover, .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover, .rank-tabs button:hover {
+    background: rgba(79, 195, 247, 0.25);
+    box-shadow: 0 0 14px rgba(79,195,247,0.3);
+  }
+  .auth-bar button:active, .mode-bar button:active, .online-panel button:active, #restartBtn:active, .rank-tabs button:active {
+    transform: scale(0.97);
+  }
+  .auth-user {
+    font-size: 13px;
+    color: #cbd5e1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(76, 175, 80, 0.14);
+    border: 1px solid rgba(76, 175, 80, 0.35);
+  }
+  .auth-guest {
+    font-size: 12px;
+    color: #8a8aa8;
+    padding: 4px 8px;
+  }
+  .auth-hint {
+    font-size: 11px;
+    color: #6b7280;
+    text-align: center;
+    max-width: 94vw;
+  }
+
+  .mode-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .mode-bar button.active {
+    background: rgba(79, 195, 247, 0.3);
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(79,195,247,0.35);
+  }
+
+  .online-panel {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    background: rgba(15, 22, 41, 0.55);
+    border: 1px solid rgba(79, 195, 247, 0.18);
+    border-radius: 14px;
+    padding: 12px 16px;
+    max-width: 92vw;
+  }
+  .online-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #roomInput {
+    background: rgba(15, 22, 41, 0.9);
+    border: 1px solid rgba(79, 195, 247, 0.35);
+    border-radius: 10px;
+    color: #e8e8e8;
+    padding: 8px 12px;
+    font-size: 14px;
+    width: 210px;
+    outline: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  #roomInput:focus {
+    border-color: #4fc3f7;
+    box-shadow: 0 0 12px rgba(79,195,247,0.3);
+  }
+
+  .room-info {
+    font-size: 12px;
+    color: #8a8aa8;
+    min-height: 18px;
+    letter-spacing: 0.5px;
+    text-align: center;
+    max-width: 92vw;
+  }
+  #timerInfo {
+    color: #ffb74d;
+    font-weight: 600;
+  }
+
+  #gameArea {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
   #board {
     background: #0f1629;
@@ -97,78 +230,6 @@
   #status.win   { color: #4caf50; text-shadow: 0 0 12px rgba(76,175,80,0.5); }
   #status.lose  { color: #ef5350; text-shadow: 0 0 12px rgba(239,83,80,0.5); }
 
-  .mode-bar {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .mode-bar button, .online-panel button, #restartBtn {
-    background: rgba(79, 195, 247, 0.12);
-    color: #4fc3f7;
-    border: 1px solid rgba(79, 195, 247, 0.4);
-    border-radius: 10px;
-    padding: 8px 18px;
-    font-size: 14px;
-    cursor: pointer;
-    letter-spacing: 1px;
-    transition: all 0.2s;
-  }
-  .mode-bar button:hover, .online-panel button:hover, #restartBtn:hover {
-    background: rgba(79, 195, 247, 0.25);
-    box-shadow: 0 0 16px rgba(79,195,247,0.3);
-  }
-  .mode-bar button:active, .online-panel button:active, #restartBtn:active {
-    transform: scale(0.97);
-  }
-  .mode-bar button.active {
-    background: rgba(79, 195, 247, 0.3);
-    color: #ffffff;
-    box-shadow: 0 0 16px rgba(79,195,247,0.35);
-  }
-  .online-panel {
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    align-items: center;
-    background: rgba(15, 22, 41, 0.55);
-    border: 1px solid rgba(79, 195, 247, 0.18);
-    border-radius: 14px;
-    padding: 12px 16px;
-    max-width: 92vw;
-  }
-  .online-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  #roomInput {
-    background: rgba(15, 22, 41, 0.9);
-    border: 1px solid rgba(79, 195, 247, 0.35);
-    border-radius: 10px;
-    color: #e8e8e8;
-    padding: 8px 12px;
-    font-size: 14px;
-    width: 210px;
-    outline: none;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  #roomInput:focus {
-    border-color: #4fc3f7;
-    box-shadow: 0 0 12px rgba(79,195,247,0.3);
-  }
-  .room-info {
-    font-size: 12px;
-    color: #8a8aa8;
-    min-height: 18px;
-    letter-spacing: 0.5px;
-    text-align: center;
-    max-width: 92vw;
-  }
   .controls {
     display: flex;
     gap: 12px;
@@ -177,7 +238,7 @@
     justify-content: center;
   }
   .rules {
-    max-width: 520px;
+    max-width: 540px;
     font-size: 12px;
     color: #6b7280;
     text-align: center;
@@ -199,7 +260,75 @@
   .dot-blue { width: 8px; height: 8px; border-radius: 50%; background: #4fc3f7; display:inline-block; }
   .dot-pink { width: 8px; height: 8px; border-radius: 50%; background: #ff80ab; display:inline-block; }
 
-  /* 彩蛋弹窗 */
+  #leaderboardArea {
+    display: none;
+    width: min(94vw, 700px);
+    background: rgba(15, 22, 41, 0.82);
+    border: 1px solid rgba(79, 195, 247, 0.22);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .leaderboard-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .leaderboard-head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #4fc3f7;
+  }
+  .rank-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .rank-tabs button.active {
+    background: rgba(79, 195, 247, 0.3);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(79,195,247,0.35);
+  }
+  table.rank-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.rank-table th, table.rank-table td {
+    padding: 9px 6px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  table.rank-table th {
+    color: #8a8aa8;
+    font-weight: 500;
+    letter-spacing: 1px;
+  }
+  table.rank-table tr.me {
+    background: rgba(79, 195, 247, 0.12);
+  }
+  table.rank-table td.player-name {
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  .rank-note {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .rank-note code {
+    color: #7aa7c7;
+    background: rgba(79,195,247,0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
   .egg-overlay {
     position: fixed;
     inset: 0;
@@ -314,10 +443,20 @@
   <h1>围 矩 形</h1>
   <p class="subtitle">5×5 点阵 · 先围出矩形者败</p>
 
+  <div class="auth-bar">
+    <span id="authStatus" class="auth-guest">未登录</span>
+    <input id="loginUser" placeholder="用户名" autocomplete="username">
+    <input id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
+    <button id="loginBtn">登录</button>
+    <button id="logoutBtn" style="display:none;">退出</button>
+  </div>
+  <div class="auth-hint">账号密码保存在 GitHub 仓库根目录 users.json 中（未配置时使用默认账号）</div>
+
   <div class="mode-bar">
     <button id="modeAiBtn" style="display:none;">单机 vs AI</button>
     <button id="modeLocalBtn" class="active">同屏双人</button>
     <button id="modeOnlineBtn">联机对战</button>
+    <button id="modeRankBtn">排行榜</button>
   </div>
 
   <div id="onlinePanel" class="online-panel">
@@ -330,51 +469,65 @@
   </div>
 
   <div id="roomInfo" class="room-info"></div>
+  <div id="timerInfo" class="room-info"></div>
 
-  <div class="turn-chip" id="turnChip">
-    <span class="dot-blue"></span><span id="chipText">蓝线：玩家 A</span>
-    <span style="opacity:0.35">|</span>
-    <span class="dot-pink"></span><span id="chipText2">粉线：玩家 B</span>
+  <div id="gameArea">
+    <div class="turn-chip" id="turnChip">
+      <span class="dot-blue"></span><span id="chipText">蓝线：玩家 A</span>
+      <span style="opacity:0.35">|</span>
+      <span class="dot-pink"></span><span id="chipText2">粉线：玩家 B</span>
+    </div>
+
+    <svg id="board" viewBox="0 0 480 480"></svg>
+
+    <div id="status" class="info">同屏双人：玩家 A（蓝线，先手）先走</div>
+
+    <div class="controls">
+      <button id="restartBtn">重新开始</button>
+    </div>
+
+    <div class="rules">
+      规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
+      若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
+      若某回合 2 分钟内没有任何操作，<span>自动流局，当前执棋者判负</span>。蓝线 = 先手/玩家，粉线 = 后手/电脑。<br>
+      单机 vs AI 不计入排行榜；同屏双人和联机对战计入。
+    </div>
   </div>
 
-  <svg id="board" viewBox="0 0 480 480"></svg>
-
-  <div id="status" class="info">同屏双人：玩家 A（蓝线，先手）先走</div>
-
-  <div class="controls">
-    <button id="restartBtn">重新开始</button>
+  <div id="leaderboardArea">
+    <div class="leaderboard-head">
+      <h2>🏆 排行榜</h2>
+      <div class="rank-tabs">
+        <button id="rankByWinRate" class="active">胜率排行</button>
+        <button id="rankByWins">胜场排行</button>
+        <button id="rankByLossRate">败率排行</button>
+        <button id="rankByLosses">败场排行</button>
+      </div>
+    </div>
+    <div id="rankTableWrap"></div>
+    <div class="rank-note">
+      数据优先同步到 Supabase 的 <code>leaderboard</code> 表；未建表时自动保存在本地浏览器。<br>
+      如需云端共享，请在 Supabase SQL Editor 创建 <code>leaderboard(username, wins, losses, total)</code> 表。
+    </div>
   </div>
 
-  <div class="rules">
-    规则：每步连接同一行或同一列的任意两点（横线/竖线），不能覆盖已有线段。<br>
-    若某一步后棋盘上出现至少一个完整矩形（四条边都被画满），则<span>走这一步的人输</span>。<br>
-    蓝线 = 先手/玩家，粉线 = 后手/电脑。悬停时红色虚线表示“这步会输”，请避开。
-  </div>
-
-  <!-- 彩蛋弹窗 -->
   <div id="eggOverlay" class="egg-overlay">
     <div class="egg-card">
       <div class="egg-badge">SECRET UNLOCKED</div>
       <h2>✨ 隐藏彩蛋触发 ✨</h2>
       <p>你输入了神秘口令 <code>d3st1ny</code></p>
-      <p class="egg-sub">「单机 vs AI」模式已成功解锁！</p>
+      <p class="egg-sub">「单机 vs AI」模式已临时解锁（刷新页面后消失）</p>
       <button id="eggCloseBtn">开始挑战 AI</button>
     </div>
   </div>
 
 <script>
 (() => {
-  // ============================================================
-  // 1. Supabase 配置
-  // ============================================================
   const SUPABASE_URL = 'https://prcazbddzeserhgxhkph.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_EsYIRyVb_sksWgOm_45XLA_YCcnCa_A';
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // ============================================================
-  // 2. 游戏常量与预计算
-  // ============================================================
   const N = 5;
   const MARGIN = 50;
   const SIZE = 480;
@@ -478,9 +631,6 @@
     return null;
   }
 
-  // ============================================================
-  // 3. AI 搜索
-  // ============================================================
   let searchStart = 0;
   const TIME_LIMIT = 320;
 
@@ -610,22 +760,35 @@
     return { move: bestMove, forcedLose: false };
   }
 
-  // ============================================================
-  // 4. DOM 与状态
-  // ============================================================
   const svg = document.getElementById('board');
   const statusEl = document.getElementById('status');
   const restartBtn = document.getElementById('restartBtn');
 
+  const authStatus = document.getElementById('authStatus');
+  const loginUserInput = document.getElementById('loginUser');
+  const loginPassInput = document.getElementById('loginPass');
+  const loginBtn = document.getElementById('loginBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+
   const modeAiBtn = document.getElementById('modeAiBtn');
   const modeLocalBtn = document.getElementById('modeLocalBtn');
   const modeOnlineBtn = document.getElementById('modeOnlineBtn');
+  const modeRankBtn = document.getElementById('modeRankBtn');
 
   const onlinePanel = document.getElementById('onlinePanel');
   const roomInput = document.getElementById('roomInput');
   const joinRoomBtn = document.getElementById('joinRoomBtn');
   const leaveRoomBtn = document.getElementById('leaveRoomBtn');
   const roomInfo = document.getElementById('roomInfo');
+  const timerInfo = document.getElementById('timerInfo');
+
+  const gameArea = document.getElementById('gameArea');
+  const leaderboardArea = document.getElementById('leaderboardArea');
+  const rankTableWrap = document.getElementById('rankTableWrap');
+  const rankByWinRate = document.getElementById('rankByWinRate');
+  const rankByWins = document.getElementById('rankByWins');
+  const rankByLossRate = document.getElementById('rankByLossRate');
+  const rankByLosses = document.getElementById('rankByLosses');
 
   const chipText = document.getElementById('chipText');
   const chipText2 = document.getElementById('chipText2');
@@ -637,19 +800,14 @@
   let ownerALo = 0, ownerAHi = 0;
   let ownerBLo = 0, ownerBHi = 0;
 
-  // 默认进入同屏双人，AI 模式隐藏
-  let mode = 'local2p'; // 'ai' | 'local2p' | 'online'
-  let turn = 'A'; // ai: 'player'|'ai'; 其他: 'A'|'B'
+  let mode = 'local2p';
+  let turn = 'A';
 
+  // 仅内存解锁，刷新消失
   let aiUnlocked = false;
-  try {
-    aiUnlocked = localStorage.getItem('rect_ai_unlocked') === '1';
-  } catch (e) {}
-  if (aiUnlocked) {
-    modeAiBtn.style.display = '';
-  }
 
   let gameOver = false;
+  let resultRecorded = false;
   let selected = null;
   let aiBusy = false;
   let previewLine = null;
@@ -660,9 +818,29 @@
 
   let channel = null;
   let roomCode = '';
-  let mySeat = null; // 'A' | 'B'
+  let mySeat = null;
   let onlinePhase = 'idle';
   let hadOpponent = false;
+
+  const DEFAULT_USERS = [
+    { username: 'admin', password: '123456' },
+    { username: 'destiny', password: 'd3st1ny' },
+    { username: 'player1', password: '111111' },
+    { username: 'player2', password: '222222' }
+  ];
+  let userList = [...DEFAULT_USERS];
+  let currentUser = null;
+
+  let leaderboard = [];
+  let rankSortMode = 'winRate';
+  const LB_STORAGE_KEY = 'rect_leaderboard_v2';
+  const USER_STORAGE_KEY = 'rect_current_user_v1';
+
+  // 2 分钟无操作判负计时器
+  const TURN_TIMEOUT_MS = 2 * 60 * 1000;
+  let turnDeadline = 0;
+  let turnTimeoutId = null;
+  let turnTickId = null;
 
   function pos(r, c) {
     return { x: MARGIN + c * STEP, y: MARGIN + r * STEP };
@@ -680,6 +858,7 @@
   }
 
   function canHumanInteract() {
+    if (mode === 'leaderboard') return false;
     if (gameOver) return false;
     if (mode === 'ai') return turn === 'player' && !aiBusy;
     if (mode === 'local2p') return true;
@@ -687,6 +866,462 @@
     return false;
   }
 
+  // ============================================================
+  // 2 分钟无操作计时器
+  // ============================================================
+  function formatTime(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(s / 60);
+    const ss = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }
+
+  function clearTurnTimer() {
+    if (turnTimeoutId) {
+      clearTimeout(turnTimeoutId);
+      turnTimeoutId = null;
+    }
+    if (turnTickId) {
+      clearInterval(turnTickId);
+      turnTickId = null;
+    }
+    turnDeadline = 0;
+    if (timerInfo) timerInfo.textContent = '';
+  }
+
+  function shouldRunTurnTimer() {
+    if (gameOver) return false;
+    if (mode === 'leaderboard') return false;
+    if (mode === 'online' && onlinePhase !== 'playing') return false;
+    return true;
+  }
+
+  function startTurnTimer() {
+    clearTurnTimer();
+    if (!shouldRunTurnTimer()) return;
+
+    turnDeadline = Date.now() + TURN_TIMEOUT_MS;
+    updateTimerText();
+
+    turnTickId = setInterval(updateTimerText, 250);
+    turnTimeoutId = setTimeout(() => {
+      onTurnTimeout();
+    }, TURN_TIMEOUT_MS);
+  }
+
+  function updateTimerText() {
+    if (!timerInfo) return;
+    if (!shouldRunTurnTimer() || !turnDeadline) {
+      timerInfo.textContent = '';
+      return;
+    }
+    const remain = turnDeadline - Date.now();
+    timerInfo.textContent = '本回合倒计时：' + formatTime(remain) + '（超时当前执棋者判负）';
+  }
+
+  function onTurnTimeout() {
+    if (!shouldRunTurnTimer()) return;
+    if (gameOver) return;
+
+    const loserActor = turn; // AI 模式 'player'|'ai'；其他 'A'|'B'
+    clearTurnTimer();
+
+    gameOver = true;
+    if (mode === 'online') onlinePhase = 'over';
+
+    handleTimeoutResult(loserActor);
+
+    if (mode === 'online' && channel && mySeat) {
+      channel.send({
+        type: 'broadcast',
+        event: 'timeout',
+        payload: { from: myId, loser: loserActor }
+      });
+    }
+
+    render();
+  }
+
+  async function handleTimeoutResult(loserActor) {
+    if (resultRecorded) return;
+    resultRecorded = true;
+
+    if (mode === 'ai') {
+      if (loserActor === 'player') {
+        setStatus('超过 2 分钟未操作，自动流局：你判负！（单机 AI 不计入排行榜）', 'lose');
+      } else {
+        setStatus('电脑超过 2 分钟未操作，你赢了！（单机 AI 不计入排行榜）', 'win');
+      }
+      return;
+    }
+
+    if (mode === 'local2p') {
+      const aLost = (loserActor === 'A');
+      if (!currentUser) {
+        setStatus(
+          aLost
+            ? '超过 2 分钟未操作，自动流局：玩家 A（蓝线）判负，玩家 B 获胜！（未登录，不计分）'
+            : '超过 2 分钟未操作，自动流局：玩家 B（粉线）判负，玩家 A 获胜！（未登录，不计分）',
+          'win'
+        );
+        return;
+      }
+
+      await recordResultForCurrentUser(!aLost);
+      setStatus(
+        (aLost
+          ? '超过 2 分钟未操作，自动流局：玩家 A（蓝线）判负，玩家 B 获胜！'
+          : '超过 2 分钟未操作，自动流局：玩家 B（粉线）判负，玩家 A 获胜！') +
+        '（已记录：' + currentUser + (aLost ? ' +1 败' : ' +1 胜') + '）',
+        aLost ? 'lose' : 'win'
+      );
+      return;
+    }
+
+    if (mode === 'online') {
+      const selfLost = (loserActor === mySeat);
+      if (!currentUser) {
+        setStatus(
+          selfLost
+            ? '超过 2 分钟未操作，自动流局：你判负！（未登录，不计分）'
+            : '对方超过 2 分钟未操作，自动流局：你获胜！（未登录，不计分）',
+          selfLost ? 'lose' : 'win'
+        );
+        return;
+      }
+
+      await recordResultForCurrentUser(!selfLost);
+      setStatus(
+        (selfLost
+          ? '超过 2 分钟未操作，自动流局：你判负！'
+          : '对方超过 2 分钟未操作，自动流局：你获胜！') +
+        '（已记录：' + currentUser + (selfLost ? ' +1 败' : ' +1 胜') + '）',
+        selfLost ? 'lose' : 'win'
+      );
+    }
+  }
+
+  // ============================================================
+  // 账号系统
+  // ============================================================
+  async function loadUsersFromRepo() {
+    try {
+      const res = await fetch('users.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        const valid = data.users.filter(u => u && u.username && u.password);
+        if (valid.length > 0) {
+          const map = new Map();
+          DEFAULT_USERS.forEach(u => map.set(u.username, u));
+          valid.forEach(u => map.set(String(u.username), {
+            username: String(u.username),
+            password: String(u.password)
+          }));
+          userList = Array.from(map.values());
+        }
+      }
+    } catch (e) {}
+  }
+
+  function updateAuthUI() {
+    if (currentUser) {
+      authStatus.textContent = '已登录：' + currentUser;
+      authStatus.className = 'auth-user';
+      logoutBtn.style.display = 'inline-block';
+      loginBtn.style.display = 'none';
+      loginUserInput.style.display = 'none';
+      loginPassInput.style.display = 'none';
+    } else {
+      authStatus.textContent = '未登录';
+      authStatus.className = 'auth-guest';
+      logoutBtn.style.display = 'none';
+      loginBtn.style.display = 'inline-block';
+      loginUserInput.style.display = 'inline-block';
+      loginPassInput.style.display = 'inline-block';
+    }
+    renderLeaderboard();
+  }
+
+  function doLogin() {
+    const u = loginUserInput.value.trim();
+    const p = loginPassInput.value;
+    if (!u || !p) {
+      alert('请输入用户名和密码');
+      return;
+    }
+    const found = userList.find(x => x.username === u && x.password === p);
+    if (!found) {
+      alert('用户名或密码错误');
+      return;
+    }
+    currentUser = found.username;
+    try { localStorage.setItem(USER_STORAGE_KEY, currentUser); } catch (e) {}
+    loginUserInput.value = '';
+    loginPassInput.value = '';
+    ensurePlayerInLeaderboard(currentUser);
+    updateAuthUI();
+  }
+
+  function doLogout() {
+    currentUser = null;
+    try { localStorage.removeItem(USER_STORAGE_KEY); } catch (e) {}
+    updateAuthUI();
+  }
+
+  // ============================================================
+  // 排行榜数据（含总局数）
+  // ============================================================
+  function normalizeLeaderboard(list) {
+    const map = new Map();
+    (list || []).forEach(item => {
+      if (!item || !item.username) return;
+      const name = String(item.username);
+      const wins = Math.max(0, parseInt(item.wins, 10) || 0);
+      const losses = Math.max(0, parseInt(item.losses, 10) || 0);
+      if (!map.has(name)) map.set(name, { username: name, wins: 0, losses: 0, total: 0 });
+      const cur = map.get(name);
+      cur.wins += wins;
+      cur.losses += losses;
+    });
+    userList.forEach(u => {
+      if (!map.has(u.username)) {
+        map.set(u.username, { username: u.username, wins: 0, losses: 0, total: 0 });
+      }
+    });
+    return Array.from(map.values()).map(p => {
+      p.total = p.wins + p.losses;
+      return p;
+    });
+  }
+
+  function loadLocalLeaderboard() {
+    try {
+      const raw = localStorage.getItem(LB_STORAGE_KEY);
+      if (!raw) return normalizeLeaderboard([]);
+      return normalizeLeaderboard(JSON.parse(raw));
+    } catch (e) {
+      return normalizeLeaderboard([]);
+    }
+  }
+
+  function saveLocalLeaderboard() {
+    try {
+      localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(leaderboard));
+    } catch (e) {}
+  }
+
+  async function loadLeaderboard() {
+    leaderboard = loadLocalLeaderboard();
+
+    try {
+      let data = null, error = null;
+      ({ data, error } = await sb.from('leaderboard').select('username,wins,losses,total'));
+      if (error) {
+        ({ data, error } = await sb.from('leaderboard').select('username,wins,losses'));
+      }
+
+      if (!error && Array.isArray(data)) {
+        const map = new Map();
+        leaderboard.forEach(p => map.set(p.username, { ...p }));
+        data.forEach(p => {
+          if (!p || !p.username) return;
+          const w = parseInt(p.wins, 10) || 0;
+          const l = parseInt(p.losses, 10) || 0;
+          const t = parseInt(p.total, 10) || (w + l);
+          if (!map.has(p.username)) {
+            map.set(p.username, { username: p.username, wins: w, losses: l, total: t });
+          } else {
+            const cur = map.get(p.username);
+            cur.wins = Math.max(cur.wins, w);
+            cur.losses = Math.max(cur.losses, l);
+            cur.total = Math.max(cur.wins + cur.losses, t);
+          }
+        });
+        leaderboard = normalizeLeaderboard(Array.from(map.values()));
+        saveLocalLeaderboard();
+      }
+    } catch (e) {}
+
+    renderLeaderboard();
+  }
+
+  function ensurePlayerInLeaderboard(username) {
+    if (!username) return;
+    let p = leaderboard.find(x => x.username === username);
+    if (!p) {
+      p = { username, wins: 0, losses: 0, total: 0 };
+      leaderboard.push(p);
+      saveLocalLeaderboard();
+    } else {
+      p.total = p.wins + p.losses;
+    }
+    renderLeaderboard();
+  }
+
+  async function savePlayerStatsToSupabase(player) {
+    player.total = player.wins + player.losses;
+    try {
+      const { error } = await sb.from('leaderboard').upsert({
+        username: player.username,
+        wins: player.wins,
+        losses: player.losses,
+        total: player.total,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'username' });
+
+      if (error) {
+        // 兼容旧表没有 total 列的情况
+        await sb.from('leaderboard').upsert({
+          username: player.username,
+          wins: player.wins,
+          losses: player.losses,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'username' });
+      }
+    } catch (e) {}
+  }
+
+  async function recordResultForCurrentUser(isWin) {
+    if (!currentUser) return;
+    ensurePlayerInLeaderboard(currentUser);
+    const p = leaderboard.find(x => x.username === currentUser);
+    if (!p) return;
+
+    if (isWin) p.wins += 1;
+    else p.losses += 1;
+    p.total = p.wins + p.losses;
+
+    saveLocalLeaderboard();
+    renderLeaderboard();
+    await savePlayerStatsToSupabase(p);
+  }
+
+  async function handleGameOverRecord(loserActor) {
+    if (resultRecorded) return;
+    resultRecorded = true;
+
+    // 单机 AI 不计入排行榜
+    if (mode === 'ai') {
+      if (loserActor === 'player') {
+        setStatus('你围成了矩形，你输了！（单机 AI 不计入排行榜）', 'lose');
+      } else {
+        setStatus('电脑围成了矩形，你赢了！（单机 AI 不计入排行榜）', 'win');
+      }
+      return;
+    }
+
+    if (!currentUser) {
+      if (mode === 'local2p') {
+        if (loserActor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！（未登录，不计分）', 'win');
+        else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！（未登录，不计分）', 'win');
+      } else {
+        if (loserActor === mySeat) setStatus('你围成了矩形，你输了！（未登录，不计分）', 'lose');
+        else setStatus('对方围成了矩形，你赢了！（未登录，不计分）', 'win');
+      }
+      return;
+    }
+
+    if (mode === 'local2p') {
+      const aLost = (loserActor === 'A');
+      await recordResultForCurrentUser(!aLost);
+      setStatus(
+        (aLost
+          ? '玩家 A（蓝线）围成了矩形，玩家 B 获胜！'
+          : '玩家 B（粉线）围成了矩形，玩家 A 获胜！') +
+        '（已记录：' + currentUser + (aLost ? ' +1 败' : ' +1 胜') + '）',
+        'win'
+      );
+      return;
+    }
+
+    if (mode === 'online') {
+      const selfLost = (loserActor === mySeat);
+      await recordResultForCurrentUser(!selfLost);
+      setStatus(
+        (selfLost ? '你围成了矩形，你输了！' : '对方围成了矩形，你赢了！') +
+        '（已记录：' + currentUser + (selfLost ? ' +1 败' : ' +1 胜') + '）',
+        selfLost ? 'lose' : 'win'
+      );
+    }
+  }
+
+  function renderLeaderboard() {
+    if (!leaderboardArea) return;
+
+    const list = leaderboard.map(p => {
+      const wins = p.wins;
+      const losses = p.losses;
+      const total = wins + losses;
+      const winRate = total > 0 ? wins / total : 0;
+      const lossRate = total > 0 ? losses / total : 0;
+      return { username: p.username, wins, losses, total, winRate, lossRate };
+    });
+
+    if (rankSortMode === 'winRate') {
+      list.sort((a, b) => b.winRate - a.winRate || b.wins - a.wins || b.total - a.total || a.username.localeCompare(b.username));
+    } else if (rankSortMode === 'wins') {
+      list.sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || b.total - a.total || a.username.localeCompare(b.username));
+    } else if (rankSortMode === 'lossRate') {
+      list.sort((a, b) => b.lossRate - a.lossRate || b.losses - a.losses || b.total - a.total || a.username.localeCompare(b.username));
+    } else if (rankSortMode === 'losses') {
+      list.sort((a, b) => b.losses - a.losses || b.lossRate - a.lossRate || b.total - a.total || a.username.localeCompare(b.username));
+    }
+
+    let html = `
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>玩家</th>
+            <th>总局数</th>
+            <th>胜场</th>
+            <th>败场</th>
+            <th>胜率</th>
+            <th>败率</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    if (list.length === 0) {
+      html += `<tr><td colspan="7" style="color:#6b7280;padding:18px;">暂无数据</td></tr>`;
+    } else {
+      list.forEach((p, idx) => {
+        const isMe = currentUser && p.username === currentUser;
+        const wr = (p.winRate * 100).toFixed(1) + '%';
+        const lr = (p.lossRate * 100).toFixed(1) + '%';
+        html += `
+          <tr class="${isMe ? 'me' : ''}">
+            <td>${idx + 1}</td>
+            <td class="player-name">${escapeHtml(p.username)}${isMe ? '（我）' : ''}</td>
+            <td>${p.total}</td>
+            <td>${p.wins}</td>
+            <td>${p.losses}</td>
+            <td>${wr}</td>
+            <td>${lr}</td>
+          </tr>
+        `;
+      });
+    }
+
+    html += `</tbody></table>`;
+    rankTableWrap.innerHTML = html;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  // ============================================================
+  // 棋盘渲染
+  // ============================================================
   function updateChip() {
     if (mode === 'ai') {
       chipText.textContent = '蓝线：你';
@@ -694,7 +1329,7 @@
     } else if (mode === 'local2p') {
       chipText.textContent = '蓝线：玩家 A（先手）';
       chipText2.textContent = '粉线：玩家 B（后手）';
-    } else {
+    } else if (mode === 'online') {
       if (!mySeat) {
         chipText.textContent = '蓝线：先手';
         chipText2.textContent = '粉线：后手';
@@ -705,9 +1340,6 @@
     }
   }
 
-  // ============================================================
-  // 5. 渲染
-  // ============================================================
   function render() {
     svg.innerHTML = '';
 
@@ -804,7 +1436,7 @@
   }
 
   // ============================================================
-  // 6. 重置与走子
+  // 重置与走子
   // ============================================================
   function resetBoardOnly() {
     stateLo = 0;
@@ -815,6 +1447,8 @@
     ownerBHi = 0;
     selected = null;
     previewLine = null;
+    resultRecorded = false;
+    clearTurnTimer();
   }
 
   function resetAiGame() {
@@ -822,8 +1456,9 @@
     turn = 'player';
     gameOver = false;
     aiBusy = false;
-    setStatus('点击两个同一行或同一列的圆点连线', 'info');
+    setStatus('点击两个同一行或同一列的圆点连线（单机 AI 不计入排行榜）', 'info');
     render();
+    startTurnTimer();
   }
 
   function resetLocal2PGame() {
@@ -833,6 +1468,7 @@
     aiBusy = false;
     setStatus('同屏双人：玩家 A（蓝线，先手）先走', 'info');
     render();
+    startTurnTimer();
   }
 
   function broadcastMove(mv) {
@@ -873,20 +1509,11 @@
     render();
 
     if (lost) {
+      clearTurnTimer();
       gameOver = true;
       if (mode === 'online') onlinePhase = 'over';
       highlightLosingRect(stateLo, stateHi);
-
-      if (mode === 'ai') {
-        if (actor === 'ai') setStatus('电脑围成了矩形，你赢了！', 'win');
-        else setStatus('你围成了矩形，你输了！', 'lose');
-      } else if (mode === 'local2p') {
-        if (actor === 'A') setStatus('玩家 A（蓝线）围成了矩形，玩家 B 获胜！', 'win');
-        else setStatus('玩家 B（粉线）围成了矩形，玩家 A 获胜！', 'win');
-      } else {
-        if (actor === mySeat) setStatus('你围成了矩形，你输了！', 'lose');
-        else setStatus('对方围成了矩形，你赢了！', 'win');
-      }
+      handleGameOverRecord(actor);
       return;
     }
 
@@ -896,6 +1523,7 @@
 
       if (turn === 'ai') {
         aiBusy = true;
+        startTurnTimer();
         setStatus('电脑思考中...', 'info');
         setTimeout(() => {
           if (mode !== 'ai' || gameOver) {
@@ -905,18 +1533,21 @@
           const res = findBestMove(stateLo, stateHi);
           aiBusy = false;
           if (!res || !res.move) {
+            clearTurnTimer();
             gameOver = true;
-            setStatus('电脑无路可走，你赢了！', 'win');
+            handleGameOverRecord('ai');
             return;
           }
           applyMove(res.move, 'ai');
         }, 260);
       } else {
+        startTurnTimer();
         setStatus('轮到你走', 'info');
       }
     } else if (mode === 'local2p') {
       turn = actor === 'A' ? 'B' : 'A';
       render();
+      startTurnTimer();
       setStatus(
         turn === 'A' ? '轮到玩家 A（蓝线，先手）走' : '轮到玩家 B（粉线，后手）走',
         'info'
@@ -924,6 +1555,7 @@
     } else {
       turn = actor === 'A' ? 'B' : 'A';
       render();
+      startTurnTimer();
 
       if (actor === mySeat) {
         setStatus('已落子，等待对方走棋...', 'info');
@@ -934,7 +1566,7 @@
   }
 
   // ============================================================
-  // 7. 彩蛋与联机逻辑
+  // 彩蛋与模式 UI
   // ============================================================
   function showEasterEgg() {
     eggOverlay.classList.add('show');
@@ -957,12 +1589,21 @@
 
   function updateModeUI() {
     modeAiBtn.style.display = aiUnlocked ? '' : 'none';
+
     modeAiBtn.classList.toggle('active', mode === 'ai');
     modeLocalBtn.classList.toggle('active', mode === 'local2p');
     modeOnlineBtn.classList.toggle('active', mode === 'online');
+    modeRankBtn.classList.toggle('active', mode === 'leaderboard');
 
     onlinePanel.style.display = mode === 'online' ? 'flex' : 'none';
     leaveRoomBtn.style.display = (mode === 'online' && channel) ? 'inline-block' : 'none';
+
+    gameArea.style.display = mode === 'leaderboard' ? 'none' : 'flex';
+    leaderboardArea.style.display = mode === 'leaderboard' ? 'block' : 'none';
+
+    if (mode === 'leaderboard') {
+      clearTurnTimer();
+    }
   }
 
   function updateRoomInfo() {
@@ -1009,24 +1650,24 @@
     } catch (e) {}
   }
 
+  // ============================================================
+  // 联机逻辑
+  // ============================================================
   async function joinRoom(rawCode) {
     const raw = String(rawCode || '').trim();
 
-    // 隐藏彩蛋口令
     if (raw.toLowerCase() === 'd3st1ny') {
       if (mode === 'online' && channel) {
         await leaveOnline();
       }
-      aiUnlocked = true;
-      try { localStorage.setItem('rect_ai_unlocked', '1'); } catch (e) {}
-
+      aiUnlocked = true; // 刷新后消失
       mode = 'ai';
       roomInput.value = '';
       roomInfo.textContent = '';
 
       updateModeUI();
       resetAiGame();
-      setStatus('✨ 彩蛋已触发：单机 vs AI 模式已解锁！', 'win');
+      setStatus('✨ 彩蛋已触发：单机 vs AI 模式已临时解锁（刷新后消失，不计入排行榜）', 'win');
       showEasterEgg();
       return;
     }
@@ -1102,6 +1743,7 @@
       if (!meInTop2) {
         onlinePhase = 'full';
         gameOver = true;
+        clearTurnTimer();
         setStatus('房间 ' + roomCode + ' 人数已满（仅支持 2 人），请更换房间号', 'warn');
         render();
         return;
@@ -1117,6 +1759,7 @@
 
       if (top2.length < 2) {
         onlinePhase = 'waiting';
+        clearTurnTimer();
         if (hadOpponent) {
           setStatus('对方已离开房间，正在等待新对手加入...', 'warn');
         } else {
@@ -1155,6 +1798,7 @@
         }
 
         render();
+        startTurnTimer();
 
         if (mySeat === 'A') {
           channel.send({
@@ -1175,6 +1819,7 @@
         }
       } else {
         render();
+        startTurnTimer();
       }
     });
 
@@ -1195,8 +1840,10 @@
       render();
 
       if (gameOver) {
+        clearTurnTimer();
         setStatus('上一局已结束，可点击「重新开始」开新局', 'info');
       } else {
+        startTurnTimer();
         setStatus(turn === mySeat ? '轮到你走' : '等待对方走棋...', 'info');
       }
     });
@@ -1228,16 +1875,30 @@
       render();
 
       if (lost) {
+        clearTurnTimer();
         gameOver = true;
         onlinePhase = 'over';
         highlightLosingRect(stateLo, stateHi);
-        setStatus('对方围成了矩形，你赢了！', 'win');
+        handleGameOverRecord(payload.from);
         return;
       }
 
       turn = mySeat;
       render();
+      startTurnTimer();
       setStatus('对方已走棋，轮到你走', 'info');
+    });
+
+    channel.on('broadcast', { event: 'timeout' }, ({ payload }) => {
+      if (mode !== 'online' || !mySeat || !payload) return;
+      if (payload.from === myId) return;
+      if (gameOver) return;
+
+      clearTurnTimer();
+      gameOver = true;
+      onlinePhase = 'over';
+      handleTimeoutResult(payload.loser);
+      render();
     });
 
     channel.on('broadcast', { event: 'restart' }, ({ payload }) => {
@@ -1250,6 +1911,7 @@
       aiBusy = false;
       onlinePhase = 'playing';
       render();
+      startTurnTimer();
 
       setStatus(
         mySeat === 'A'
@@ -1275,7 +1937,7 @@
   }
 
   // ============================================================
-  // 8. 鼠标交互
+  // 鼠标交互
   // ============================================================
   svg.addEventListener('click', (e) => {
     if (!canHumanInteract()) return;
@@ -1365,8 +2027,14 @@
   });
 
   // ============================================================
-  // 9. 模式与按钮
+  // 按钮事件
   // ============================================================
+  loginBtn.addEventListener('click', doLogin);
+  logoutBtn.addEventListener('click', doLogout);
+  loginPassInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+
   modeAiBtn.addEventListener('click', async () => {
     if (!aiUnlocked) return;
     if (mode === 'ai') return;
@@ -1399,8 +2067,17 @@
     setStatus('输入房间号后点击「进入房间」；同一房间号的前两人自动配对', 'info');
   });
 
+  modeRankBtn.addEventListener('click', async () => {
+    if (mode === 'online' && channel) {
+      await leaveOnline();
+    }
+    mode = 'leaderboard';
+    updateModeUI();
+    loadLeaderboard();
+  });
+
   joinRoomBtn.addEventListener('click', () => joinRoom(roomInput.value));
-  roomInput.addEventListener('keydown', (e) => {
+  roomInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') joinRoom(roomInput.value);
   });
 
@@ -1421,6 +2098,8 @@
       return;
     }
 
+    if (mode === 'leaderboard') return;
+
     if (!channel) {
       resetBoardOnly();
       render();
@@ -1439,6 +2118,7 @@
     aiBusy = false;
     onlinePhase = 'playing';
     render();
+    startTurnTimer();
 
     setStatus(
       mySeat === 'A'
@@ -1454,7 +2134,44 @@
     });
   });
 
+  rankByWinRate.addEventListener('click', () => {
+    rankSortMode = 'winRate';
+    rankByWinRate.classList.add('active');
+    rankByWins.classList.remove('active');
+    rankByLossRate.classList.remove('active');
+    rankByLosses.classList.remove('active');
+    renderLeaderboard();
+  });
+
+  rankByWins.addEventListener('click', () => {
+    rankSortMode = 'wins';
+    rankByWins.classList.add('active');
+    rankByWinRate.classList.remove('active');
+    rankByLossRate.classList.remove('active');
+    rankByLosses.classList.remove('active');
+    renderLeaderboard();
+  });
+
+  rankByLossRate.addEventListener('click', () => {
+    rankSortMode = 'lossRate';
+    rankByLossRate.classList.add('active');
+    rankByWinRate.classList.remove('active');
+    rankByWins.classList.remove('active');
+    rankByLosses.classList.remove('active');
+    renderLeaderboard();
+  });
+
+  rankByLosses.addEventListener('click', () => {
+    rankSortMode = 'losses';
+    rankByLosses.classList.add('active');
+    rankByWinRate.classList.remove('active');
+    rankByWins.classList.remove('active');
+    rankByLossRate.classList.remove('active');
+    renderLeaderboard();
+  });
+
   window.addEventListener('pagehide', () => {
+    clearTurnTimer();
     if (channel) {
       try {
         channel.untrack();
@@ -1464,19 +2181,39 @@
   });
 
   // ============================================================
-  // 10. 初始化
+  // 初始化
   // ============================================================
-  try {
-    const params = new URLSearchParams(location.search);
-    const roomParam = params.get('room');
-    if (roomParam) {
-      roomInput.value = roomParam.toUpperCase();
-      roomInfo.textContent = '链接包含房间号：' + roomParam.toUpperCase() + '，切到「联机对战」后点击进入房间';
-    }
-  } catch (e) {}
+  async function init() {
+    await loadUsersFromRepo();
 
-  updateModeUI();
-  resetLocal2PGame();
+    try {
+      const saved = localStorage.getItem(USER_STORAGE_KEY);
+      if (saved && userList.some(u => u.username === saved)) {
+        currentUser = saved;
+      }
+    } catch (e) {}
+
+    await loadLeaderboard();
+    updateAuthUI();
+
+    // 每次刷新页面 AI 都重新隐藏
+    aiUnlocked = false;
+    modeAiBtn.style.display = 'none';
+
+    try {
+      const params = new URLSearchParams(location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        roomInput.value = roomParam.toUpperCase();
+        roomInfo.textContent = '链接包含房间号：' + roomParam.toUpperCase() + '，切到「联机对战」后点击进入房间';
+      }
+    } catch (e) {}
+
+    updateModeUI();
+    resetLocal2PGame();
+  }
+
+  init();
 })();
 </script>
 </body>
