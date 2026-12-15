@@ -509,12 +509,6 @@
     background: rgba(255, 215, 0, 0.06);
     white-space: nowrap;
   }
-  table.admin-table td.field-label-hint {
-    font-size: 11px;
-    color: #8a8aa8;
-    display: block;
-    margin-top: 2px;
-  }
   table.admin-table input {
     background: rgba(9, 13, 26, 0.95);
     border: 1px solid rgba(79, 195, 247, 0.35);
@@ -544,19 +538,12 @@
     font-weight: 700;
     color: #4fc3f7;
   }
-  .admin-note {
-    margin-top: 10px;
-    font-size: 12px;
-    color: #8a8aa8;
-    line-height: 1.6;
-    text-align: left;
-  }
   @media (max-width: 700px) {
     #adminArea {
       overflow-x: auto;
     }
     table.admin-table {
-      min-width: 680px;
+      min-width: 620px;
     }
     #localHistoryPanel {
       width: min(88vw, 480px);
@@ -744,7 +731,6 @@
       <div id="localHistoryList">
         <div class="history-empty">暂无记录</div>
       </div>
-      <p class="history-sub">仅同屏双人本页显示，不保存、不计入排行榜</p>
     </aside>
   </div>
 
@@ -763,11 +749,11 @@
 
   <div id="adminArea">
     <div class="admin-header">
-      <h2>🛠 数据管理（同时修改四项榜单数据）</h2>
+      <h2>🛠 数据管理</h2>
       <div class="admin-toolbar">
         <input id="adminNewUser" placeholder="新增玩家名">
-        <input id="adminNewWins" type="number" min="0" placeholder="初始胜场" value="0" style="width:95px;">
-        <input id="adminNewLosses" type="number" min="0" placeholder="初始败场" value="0" style="width:95px;">
+        <input id="adminNewWins" type="number" min="0" placeholder="胜场" value="0" style="width:95px;">
+        <input id="adminNewLosses" type="number" min="0" placeholder="败场" value="0" style="width:95px;">
         <button id="adminAddUserBtn" type="button">添加玩家</button>
         <button id="adminReloadBtn" type="button">从云端刷新</button>
         <button id="adminSaveAllBtn" type="button" class="admin-save-btn">保存全部修改</button>
@@ -777,10 +763,6 @@
     <div id="adminStatusMsg" class="admin-status-msg"></div>
 
     <div id="adminTableWrap"></div>
-    <div class="admin-note">
-      说明：修改「胜场」或「败场」时，「总场数」会自动设置为两者之和（只读），胜率与败率实时重算；<br>
-      点击「保存全部修改」会一次写入本地并同步到 Supabase 云端表 <code>leaderboard</code>。
-    </div>
   </div>
 
   <div id="eggOverlay" class="egg-overlay">
@@ -1414,9 +1396,6 @@
     updateAuthUI();
   }
 
-  // ============================================================
-  // 排行榜持久化（强制 total = wins + losses）
-  // ============================================================
   function normalizeLeaderboard(list) {
     const map = new Map();
     (list || []).forEach(item => {
@@ -1563,7 +1542,7 @@
 
   function ensurePlayerInLeaderboard(username) {
     if (!username) return;
-    if (!leaderboardLoaded) return; // 关键：未加载完排行榜前绝不覆盖
+    if (!leaderboardLoaded) return;
 
     const key = username.toLowerCase();
     let p = leaderboard.find(x => x.username.toLowerCase() === key);
@@ -1678,12 +1657,12 @@
         const aHas = a.total > 0 ? 1 : 0;
         const bHas = b.total > 0 ? 1 : 0;
         if (aHas !== bHas) return bHas - aHas;
-        return b.lossRate - a.lossRate || b.losses - a.losses || b.total - a.total || a.username.localeCompare(b.username);
+        return a.lossRate - b.lossRate || a.losses - b.losses || b.total - a.total || a.username.localeCompare(b.username);
       });
     } else if (rankSortMode === 'losses') {
       metricTitle = '败场';
       metricValue = p => String(p.losses);
-      list.sort((a, b) => b.losses - a.losses || b.lossRate - a.lossRate || b.total - a.total || a.username.localeCompare(b.username));
+      list.sort((a, b) => a.losses - b.losses || a.lossRate - b.lossRate || b.wins - a.wins || a.username.localeCompare(b.username));
     }
 
     let html = `
@@ -1719,14 +1698,11 @@
     rankTableWrap.innerHTML = html;
   }
 
-  // ============================================================
-  // 管理员数据管理（总场数自动只读 = 胜场 + 败场）
-  // ============================================================
   function renderAdminTable() {
     if (!isAdmin()) return;
 
     if (leaderboard.length === 0) {
-      adminTableWrap.innerHTML = `<div style="color:#8a8aa8;padding:16px;text-align:center;">暂无玩家数据，可在上方添加玩家</div>`;
+      adminTableWrap.innerHTML = `<div style="color:#8a8aa8;padding:16px;text-align:center;">暂无玩家数据</div>`;
       return;
     }
 
@@ -1736,12 +1712,12 @@
       <table class="admin-table">
         <thead>
           <tr>
-            <th>玩家名<br><span class="field-label-hint">不可为空</span></th>
-            <th>胜场<br><span class="field-label-hint">直接修改</span></th>
-            <th>败场<br><span class="field-label-hint">直接修改</span></th>
-            <th>总场数<br><span class="field-label-hint">自动 = 胜 + 败</span></th>
-            <th>胜率<br><span class="field-label-hint">胜场 ÷ 总场数</span></th>
-            <th>败率<br><span class="field-label-hint">败场 ÷ 总场数</span></th>
+            <th>玩家名</th>
+            <th>胜场</th>
+            <th>败场</th>
+            <th>总场数</th>
+            <th>胜率</th>
+            <th>败率</th>
             <th>操作</th>
           </tr>
         </thead>
@@ -1811,7 +1787,7 @@
         saveLocalLeaderboard();
         renderLeaderboard();
         renderAdminTable();
-        showAdminMsg('已从列表移除玩家：' + name + '（点击“保存全部修改”同步云端）', true);
+        showAdminMsg('已移除玩家：' + name, true);
       });
     });
   }
@@ -1873,13 +1849,12 @@
     renderAdminTable();
 
     if (errors.length === 0) {
-      showAdminMsg('✅ 保存成功！已更新 ' + leaderboard.length + ' 名玩家（本地与云端均已同步）', true);
+      showAdminMsg('✅ 保存成功！已更新 ' + leaderboard.length + ' 名玩家', true);
     } else {
       const firstErr = errors[0];
       showAdminMsg(
         '⚠️ 本地已保存，但云端有 ' + errors.length + ' 条失败。\n' +
-        '具体报错：' + firstErr + '\n' +
-        '请确认已在 Supabase SQL Editor 运行建表与 RLS 策略 SQL。',
+        '具体报错：' + firstErr,
         false
       );
     }
@@ -2690,7 +2665,7 @@
 
     renderAdminTable();
     renderLeaderboard();
-    showAdminMsg('已添加/更新玩家：' + name + '（点击“保存全部修改”同步云端）', true);
+    showAdminMsg('已添加/更新玩家：' + name, true);
   });
 
   adminReloadBtn.addEventListener('click', async () => {
@@ -2801,7 +2776,6 @@
   });
 
   async function init() {
-    // 关键：先加载云端+本地排行榜，再恢复登录，避免空列表覆盖数据
     await loadLeaderboard();
     leaderboardLoaded = true;
 
